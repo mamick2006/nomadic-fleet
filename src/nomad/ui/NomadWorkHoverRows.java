@@ -179,7 +179,7 @@ public final class NomadWorkHoverRows {
           "reveal_ly", "cr_recovery_pct", "repair_pct", "ground_raid_pct", "cr", "efficiency",
           "spartan_efficiency", "repair_mult", "pd_range", "pd_damage_pct", "sale_units", "berths",
           "credits_per_month", "growth_per_year", "accessibility", "insure_frac", "recover_mult",
-          "marine_join_xp", "gate_credits", Requirement.PARAM_AMENITY,
+          "gate_credits", Requirement.PARAM_AMENITY,
           Requirement.PARAM_RAISE)));
 
   private static final Set<String> NEEDS_PARAMS = Collections.unmodifiableSet(
@@ -200,7 +200,7 @@ public final class NomadWorkHoverRows {
           "growth_per_year", "accessibility")));
 
   private static final Set<String> SHARE_PARAMS = Collections.unmodifiableSet(
-      new LinkedHashSet<String>(Arrays.asList("insure_frac", "marine_join_xp")));
+      new LinkedHashSet<String>(Arrays.asList("insure_frac")));
 
   private static final Set<String> CREDIT_PARAMS = Collections.unmodifiableSet(
       new LinkedHashSet<String>(Arrays.asList("credits_per_month")));

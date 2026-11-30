@@ -24,6 +24,7 @@ import nomad.campaign.NomadModel;
 import nomad.campaign.econ.Work;
 import nomad.campaign.econ.model.Foundry;
 import nomad.campaign.econ.model.Rules;
+import nomad.campaign.econ.model.WorkStatus;
 import nomad.campaign.econ.model.Works;
 import nomad.data.NomadFleetData;
 import nomad.ui.NomadHero.Face;
@@ -34,6 +35,13 @@ public final class NomadFoundryColumn {
   }
 
   private static final String PICTURE = "nomad_illus_autoforge";
+
+  private static final NomadWorkCardModel.Strings AUTOFORGE = new NomadWorkCardModel.Strings() {
+    @Override
+    public String get(String key, Object... args) {
+      return NomadStrings.get("nomad_autoforge", key, args);
+    }
+  };
 
   private static String word(String key, Object... fills) {
     return NomadStrings.get("nomad_autoforge", key, fills);
@@ -296,7 +304,12 @@ public final class NomadFoundryColumn {
         text = NomadStrings.get("nomad_autoforge", "fo_line_suspended");
         break;
       case UNSTAFFED:
-        text = NomadStrings.get("nomad_autoforge", "fo_line_unstaffed");
+        if (line.status == WorkStatus.UNSTAFFED && line.residentsShort > 0f) {
+          int more = Math.max(1, (int) Math.ceil(line.residentsShort));
+          text = NomadWorkCardModel.foundryShortLine(more, AUTOFORGE);
+        } else {
+          text = NomadStrings.get("nomad_autoforge", "fo_line_unstaffed");
+        }
         break;
       case LACKING:
         text = NomadStrings.get("nomad_autoforge", "fo_line_lacking");

@@ -15,6 +15,8 @@ public final class NomadPrereqText {
 
     String hull(String id);
 
+    String hullmod(String id);
+
     String faction(String id);
 
     String standing(String level);
@@ -29,6 +31,8 @@ public final class NomadPrereqText {
         return flotillaStrings.get("prereq_item", or(p.values, names, true));
       case SHIP:
         return flotillaStrings.get("prereq_ship", or(p.values, names, false));
+      case HULLMOD:
+        return flotillaStrings.get("prereq_hullmod", hullmods(p, names));
       case LEVEL:
         return flotillaStrings.get("prereq_level", Integer.toString(p.number));
       case OFFICERS:
@@ -133,6 +137,26 @@ public final class NomadPrereqText {
         tries.add(flotillaStrings.get(p.kind == Prereq.Kind.ITEM ? "prereq_card_item_any"
             : "prereq_card_ship_any"));
         break;
+      case HULLMOD: {
+        String mods = hullmods(p, names);
+        tries.add(flotillaStrings.get("prereq_card_hullmod", mods));
+        tries.add(flotillaStrings.get("prereq_card_thing", mods));
+        tries.add(flotillaStrings.get("prereq_card_none", mods));
+        if (p.values.size() > 1) {
+          List<String> each = new ArrayList<String>();
+          for (String id : p.values) {
+            each.add(names.hullmod(id));
+          }
+          tries.add(flotillaStrings.get("prereq_card_thing", each.get(0)));
+          tries.add(flotillaStrings.get("prereq_card_none", each.get(0)));
+          String shared = sharedWords(each);
+          if (shared != null) {
+            tries.add(flotillaStrings.get("prereq_card_thing", shared));
+          }
+        }
+        tries.add(flotillaStrings.get("prereq_card_hullmod_any"));
+        break;
+      }
       case STANDING: {
         String level = names.standing(p.atLeast);
         if (p.values.size() == 1) {
@@ -216,6 +240,38 @@ public final class NomadPrereqText {
       String named = item ? names.item(p.values.get(0)) : names.hull(p.values.get(0));
       tries.add(flotillaStrings.get("prereq_card_none", bare(named)));
     }
+  }
+
+  private static String hullmods(Prereq p, Names names) {
+    List<String> named = new ArrayList<String>();
+    for (String id : p.values) {
+      named.add(names.hullmod(id));
+    }
+    return join(named);
+  }
+
+  static String sharedWords(List<String> names) {
+    String[] first = names.get(0).split(" ");
+    String best = null;
+    int bestWords = 0;
+    for (int from = 0; from < first.length; from++) {
+      StringBuilder run = new StringBuilder();
+      for (int to = from; to < first.length; to++) {
+        run.append(to == from ? "" : " ").append(first[to]);
+        boolean inAll = true;
+        for (int n = 1; n < names.size() && inAll; n++) {
+          inAll = (" " + names.get(n) + " ").contains(" " + run + " ");
+        }
+        if (!inAll) {
+          break;
+        }
+        if (to - from + 1 > bestWords) {
+          best = run.toString();
+          bestWords = to - from + 1;
+        }
+      }
+    }
+    return best;
   }
 
   private static String quotedMissions(Prereq p) {

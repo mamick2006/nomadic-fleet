@@ -15,6 +15,10 @@ public final class Arrivals {
     return Math.max(0f, reading.residentRoom);
   }
 
+  public static float migrantRoom(TickSheet reading) {
+    return reading == null || reading.s.migrantsOff ? 0f : room(reading);
+  }
+
   public static float take(float room, float offered) {
     return Math.max(0f, Math.min(room, offered));
   }

@@ -42,7 +42,7 @@ public final class NomadItemsTab {
   private static final int RULE_ALPHA = 110;
 
   private static final float LINE_H = NomadHomeFigures.LINE_H;
-  private static final int DOCK_LINES = 2;
+  private static final int DOCK_LINES = 3;
   private static final float REACH_HEAD_DOWN = 36f;
   private static final float HEAD_H = NomadGrid.HEAD_H;
   private static final float ROWS_DOWN = 26f;
@@ -112,7 +112,12 @@ public final class NomadItemsTab {
 
     String refusal = dockRefusal(dock);
     String line = refusal == null ? NomadStrings.get("nomad_items", "it_intro_short") : refusal;
-    int lines = NomadText.need(line, NomadUi.PARA) <= w ? 1 : DOCK_LINES;
+    if (dock == NomadUi.DockState.NOT_DOCKED) {
+      line = line + " " + (nomad.topbar.NomadMgmtInjector.isAlive()
+          ? NomadStrings.get("nomad_items", "it_dock_how_manage")
+          : NomadStrings.get("nomad_items", "it_dock_how_intel"));
+    }
+    int lines = Math.max(1, Math.min(DOCK_LINES, NomadText.lines(line, w, NomadUi.PARA)));
     TooltipMakerAPI lineEl = NomadCell.element(column, w, lines * LINE_H);
     lineEl.addPara(NomadText.fitLines(line, w, lines, NomadUi.PARA),
         refusal == null ? NomadUi.gray() : NomadUi.warn(), 0f);

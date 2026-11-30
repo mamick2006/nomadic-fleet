@@ -266,8 +266,16 @@ public final class NomadConfirm {
       return view.sheet.needs.level;
     }
 
+    BasicNeeds.Reading afterReading() {
+      return quote.after;
+    }
+
     NeedsLevel after() {
-      return quote.after.level;
+      return afterReading().level;
+    }
+
+    boolean residentsLeave() {
+      return quote.residentsWouldLeave;
     }
 
     boolean lowersLevel() {
@@ -281,7 +289,7 @@ public final class NomadConfirm {
       if (verb == NomadWorkActions.Verb.REMOTE && turnsRemoteOff()) {
         return true;
       }
-      return asks(verb, quote.days, lowersLevel(), quote.residentsWouldLeave);
+      return asks(verb, quote.days, lowersLevel(), residentsLeave());
     }
 
     boolean turnsRemoteOff() {
@@ -405,7 +413,7 @@ public final class NomadConfirm {
     if (needs != null) {
       a.lines.add(new Line(needs));
     }
-    if (q.residentsWouldLeave) {
+    if (o.residentsLeave()) {
       a.leave = NomadUi.pct(view.rules.leavePerMonth(o.after()));
     }
     a.warns |= a.stopsEveryWork();

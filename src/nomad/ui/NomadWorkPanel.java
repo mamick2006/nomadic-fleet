@@ -104,7 +104,8 @@ public final class NomadWorkPanel {
     }
     if (q.refusal == WorkOrders.Refusal.NO_SPACE) {
       return NomadStrings.get("nomad_flotilla", "ui2_picker_needs_space",
-          NomadPanelFigures.heads(Math.max(1f, (float) Math.ceil(q.space - q.spaceFree))));
+          NomadPanelFigures.heads(Math.max(1f,
+              (float) Math.ceil(q.space - (q.spaceFree - q.holdSpace)))));
     }
     return null;
   }
@@ -447,6 +448,10 @@ public final class NomadWorkPanel {
       NeedsLevel then = NomadHomeColumn.level(q.after);
       lines.add(levelLine(now, then));
       colors.add(NomadUi.text());
+      if (q.idleAtFirst && then != now) {
+        lines.add(NomadStrings.get("nomad_flotilla", "cards_tip_idle_first"));
+        colors.add(NomadUi.gray());
+      }
       if (NomadNeedsTag.stopsEveryWork(now, then)) {
         lines.add(NomadStrings.get("nomad_flotilla", "needs_effect_none_run"));
         colors.add(NomadUi.bad());

@@ -94,6 +94,7 @@ public final class NomadSplitConfirm {
       figure(burn, at.after, "+" + NomadSplitLines.units(p.burnGain), NomadUi.good());
       t.addCustom(burn, ROW_GAP);
     }
+    NomadSplitLines.crew(t, p, BLOCK_GAP);
     if (p.anyOver()) {
       t.addPara(NomadStrings.get("nomad_overview", "ov_split_overcap_note"), NomadUi.warn(),
           BLOCK_GAP);

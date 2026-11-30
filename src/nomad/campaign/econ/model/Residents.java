@@ -137,9 +137,29 @@ public final class Residents {
   }
 
   private static float room(TickSheet t) {
+    float berths = Math.max(0f, t.berths - t.residents);
     float atLevel = BasicNeeds.room(t.needs.level, t.spaceLeftForNeeds(), t.residents,
         t.s.normalOrStory, t.s.storyDifficulty, t.requirementFactor(), t.k);
-    return Staffing.roomBeforeTaken(t, Math.max(0f, Math.min(atLevel, t.berths - t.residents)));
+    float held = Staffing.roomBeforeTaken(t, Math.max(0f, Math.min(atLevel, berths)));
+    NeedsLevel min = t.s.minLevel;
+    if (min == null || min == NeedsLevel.NON_EXISTENT) {
+      return held;
+    }
+    NeedsLevel floor = growthFloor(min, t.k);
+    if (t.needs.level.ordinal() < floor.ordinal()) {
+      return held;
+    }
+    return Math.max(held, Staffing.roomToReturn(t, floor, berths, held));
+  }
+
+  static NeedsLevel growthFloor(NeedsLevel min, Rules k) {
+    NeedsLevel[] levels = NeedsLevel.values();
+    for (int i = min.ordinal(); i < levels.length; i++) {
+      if (!(k.leavePerMonth(levels[i]) > 0f)) {
+        return levels[i];
+      }
+    }
+    return levels[levels.length - 1];
   }
 
   public static float roomForArrivals(FlotillaState s, WorkCatalog catalog, Rules k,

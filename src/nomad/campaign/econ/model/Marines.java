@@ -54,8 +54,4 @@ public final class Marines {
   public static float stillTraining(float pending, float made) {
     return Math.max(0f, Math.max(0f, pending) + Math.max(0f, made) - finished(pending, made));
   }
-
-  public static float joinXp(int whole, float perMarine, boolean on) {
-    return on && whole > 0 ? whole * Math.max(0f, perMarine) : 0f;
-  }
 }

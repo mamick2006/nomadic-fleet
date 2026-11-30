@@ -85,6 +85,15 @@ public final class WorkPrereqTable {
     }
 
     @Override
+    public boolean hullmod(String id) {
+      try {
+        return Global.getSettings().getHullModSpec(id) != null;
+      } catch (RuntimeException e) {
+        return false;
+      }
+    }
+
+    @Override
     public boolean faction(String id) {
       return Global.getSector() == null || Global.getSector().getFaction(id) != null;
     }

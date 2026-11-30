@@ -182,7 +182,15 @@ public final class TickFeed {
 
   public static int orders(List<WorkState> works, Map<String, Float> targets, List<String> items,
       boolean detached) {
+    return orders(works, targets, items, detached, null);
+  }
+
+  public static int orders(List<WorkState> works, Map<String, Float> targets, List<String> items,
+      boolean detached, NeedsLevel minLevel) {
     int h = detached ? 1 : 2;
+    if (minLevel != null && minLevel != NeedsLevel.SPARTAN) {
+      h += 31 * (minLevel.ordinal() + 1) + 11;
+    }
     for (WorkState w : works) {
       if (w == null || w.id == null) {
         continue;

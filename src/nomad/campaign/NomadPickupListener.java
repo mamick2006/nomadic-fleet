@@ -28,6 +28,9 @@ public class NomadPickupListener implements ColonyInteractionListener {
       return false;
     }
     NomadFleetData data = NomadFleetData.getInstance();
+    if (!data.isMigrantsAllowed()) {
+      return false;
+    }
     if (!data.isFounded() || data.isPaused() || data.isDetached()) {
       return false;
     }
@@ -66,7 +69,7 @@ public class NomadPickupListener implements ColonyInteractionListener {
   }
 
   private static float room(NomadFleetData data) {
-    return Arrivals.room(NomadModel.preview(data, null));
+    return Arrivals.migrantRoom(NomadModel.preview(data, null));
   }
 
   @Override

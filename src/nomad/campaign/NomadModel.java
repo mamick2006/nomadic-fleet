@@ -11,7 +11,6 @@ import com.fs.starfarer.api.campaign.CampaignClockAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.econ.MonthlyReport;
-import com.fs.starfarer.api.impl.PlayerFleetPersonnelTracker;
 import com.fs.starfarer.api.impl.campaign.shared.SharedData;
 import com.fs.starfarer.api.util.Misc;
 
@@ -20,7 +19,6 @@ import nomad.campaign.econ.Commod;
 import nomad.campaign.econ.EconConstants;
 import nomad.campaign.econ.NomadCapacity;
 import nomad.campaign.econ.ShellRules;
-import nomad.campaign.econ.SupportEffects;
 import nomad.campaign.econ.model.FlotillaState;
 import nomad.campaign.econ.model.FlotillaTick;
 import nomad.campaign.econ.model.GlueRules;
@@ -123,6 +121,8 @@ public final class NomadModel {
     s.priorPaused = data.isLastPaused();
     s.detached = carrier != null && !attached;
     s.priorLevel = level(data.getLastNeedsLevel());
+    s.minLevel = NeedsLevel.minimum(data.getMinNeedsLevel());
+    s.migrantsOff = !data.isMigrantsAllowed();
     s.elapsedDays = elapsedDays;
     s.ticksPerMonth = ticksPerMonth();
 
@@ -323,23 +323,6 @@ public final class NomadModel {
     if (whole > 0) {
       cargo.addMarines(whole);
       data.addMonthMarines(whole);
-      TickSheet.WorkRun course = sheet.run(Works.ASSAULT_COURSE);
-      boolean on = course != null && course.effectOn && course.def != null;
-      float xp = Marines.joinXp(whole,
-          on ? course.def.param(SupportEffects.MARINE_JOIN_XP, 0f) : 0f, on);
-      if (xp > 0f) {
-        joinMarineXp(xp);
-      }
-    }
-  }
-
-  private static void joinMarineXp(float xp) {
-    try {
-      PlayerFleetPersonnelTracker tracker = PlayerFleetPersonnelTracker.getInstance();
-      tracker.update();
-      tracker.getMarineData().addXP(xp);
-      tracker.update();
-    } catch (Throwable ignore) {
     }
   }
 

@@ -9,6 +9,7 @@ public final class Prereq {
   public enum Kind {
     ITEM,
     SHIP,
+    HULLMOD,
     LEVEL,
     OFFICERS,
     STANDING,

@@ -34,6 +34,7 @@ import nomad.campaign.econ.Commod;
 import nomad.campaign.econ.EconConstants;
 import nomad.campaign.econ.Work;
 import nomad.campaign.econ.model.Foundry;
+import nomad.campaign.econ.model.Staffing;
 import nomad.campaign.econ.model.TickSheet;
 import nomad.campaign.econ.model.WorkSize;
 import nomad.campaign.econ.model.WorkState;
@@ -224,11 +225,13 @@ public final class NomadAutoforge {
     public final boolean normalOrStory;
     public final EconConstants k;
     public final boolean benchOn;
+    public final float residentsShort;
 
     Line(WorkState foundry, WorkSize row, WorkStatus status, WorkStatus.Reason reason,
         float efficiency, boolean noFlagship, float pointsPerMonth, List<String> items,
-        boolean normalOrStory, EconConstants k, boolean benchOn) {
+        boolean normalOrStory, EconConstants k, boolean benchOn, float residentsShort) {
       this.benchOn = benchOn;
+      this.residentsShort = residentsShort;
       this.foundry = foundry;
       this.row = row;
       this.space = row == null ? 0f : row.space;
@@ -269,7 +272,9 @@ public final class NomadAutoforge {
         sheet.shared);
     return new Line(foundry, row, run == null ? null : run.status,
         run == null ? null : run.reason, sheet.efficiency, sheet.s.paused, rate, items,
-        sheet.s.normalOrStory, sheet.shared, Foundry.benchOn(sheet));
+        sheet.s.normalOrStory, sheet.shared, Foundry.benchOn(sheet),
+        run != null && run.status == WorkStatus.UNSTAFFED
+            ? Staffing.shortOf(sheet, Works.FOUNDRY) : 0f);
   }
 
   private static String lineKey(NomadFleetData data) {

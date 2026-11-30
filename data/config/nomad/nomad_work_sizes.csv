@@ -126,7 +126,6 @@ patrol_supply_depot_1,patrol_supply_depot,1,Patrol Supply Depot,Economy,flotilla
 school_1,school,1,School,Fortune,flotilla,70,25,15000,,,growth_per_year:0.01,,,
 cargo_shuttle_bay_1,cargo_shuttle_bay,1,Cargo Shuttle Bay,Fortune,flotilla,70,25,15000,,,accessibility:0.05,,,
 insurance_office_1,insurance_office,1,Insurance Office,Fortune,flotilla,70,25,15000,,,insure_frac:0.10,,,
-assault_course_1,assault_course,1,Assault Course,Economy,flotilla,70,25,15000,,,marine_join_xp:0.25,,,
 welding_shop_1,welding_shop,1,Welding Shop,Combat,flotilla,70,25,15000,,,recover_mult:0.95,,,
 shops_1,shops,1,Shops,Economy,flotilla,40,12,15000,,,needs_amenity:3,,,
 theater_1,theater,1,Theater,Economy,flotilla,50,15,25000,,,needs_amenity:3,,,

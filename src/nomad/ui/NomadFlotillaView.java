@@ -59,6 +59,8 @@ public final class NomadFlotillaView {
   private final List<WorkState> works;
   private final List<WorkDef> unbuilt;
   private final Map<String, WorkOrders.Quote> quotes = new HashMap<String, WorkOrders.Quote>();
+  private final Map<String, NomadPanelFigures.BuildOutlook> outlooks =
+      new HashMap<String, NomadPanelFigures.BuildOutlook>();
   private final Map<String, NomadWorkCardModel.State> cardStates =
       new HashMap<String, NomadWorkCardModel.State>();
   private MiningSystem.Readout mining;
@@ -151,9 +153,14 @@ public final class NomadFlotillaView {
     if (w == null || !w.suspended || paused) {
       return null;
     }
-    boolean returns = Capacity.wouldReturn(state, w.id, catalog, rules, shared);
-    boolean holdFull = !returns && Capacity.heldOutByHold(state, w.id, catalog, rules, shared);
-    return NomadWorkCardModel.suspendedWhy(returns, holdFull, Capacity.spaceHeld(w, catalog), sheet.spaceNeeds());
+    return suspendedWhy(sheet, w);
+  }
+
+  static NomadWorkCardModel.Why suspendedWhy(TickSheet t, WorkState w) {
+    boolean returns = Capacity.wouldReturn(t.s, w.id, t.catalog, t.k, t.shared);
+    boolean holdFull = !returns && Capacity.heldOutByHold(t.s, w.id, t.catalog, t.k, t.shared);
+    return NomadWorkCardModel.suspendedWhy(returns, holdFull, Capacity.spaceHeld(w, t.catalog),
+        t.spaceNeeds() - t.needs.holdSpace);
   }
 
   public String stateText(String workId) {
@@ -253,8 +260,26 @@ public final class NomadFlotillaView {
     return q;
   }
 
+  public NomadPanelFigures.BuildOutlook outlookBuild(String workId) {
+    if (!outlooks.containsKey(workId)) {
+      TickSheet then = paused || catalog.work(workId) == null || sheet.work(workId) != null ? null
+          : FlotillaTick.preview(NomadPanelFigures.builtState(state, workId), catalog, rules,
+              shared);
+      outlooks.put(workId, NomadPanelFigures.outlook(sheet, then, workId));
+    }
+    return outlooks.get(workId);
+  }
+
+  public BasicNeeds.Reading needsAfterBuild(String workId) {
+    return quoteBuild(workId).after;
+  }
+
   public BasicNeeds.Reading needsAfter(FlotillaState changed) {
     return BasicNeeds.read(changed, catalog, rules, shared);
+  }
+
+  public TickSheet sheetAfter(FlotillaState changed) {
+    return FlotillaTick.preview(changed, catalog, rules, shared);
   }
 
   public boolean wouldStartLeaving(BasicNeeds.Reading after) {
@@ -316,7 +341,15 @@ public final class NomadFlotillaView {
       return NomadPrereqText.sentence(q.unmet.get(0), nomad.campaign.works.WorkPrereqChecks.NAMES,
           FLOTILLA);
     }
+    if (q.refusedForMin()) {
+      return minRefusal(q.before.minLevel, q.holdSpace);
+    }
     return refusalText(q.refusal);
+  }
+
+  public static String minRefusal(NeedsLevel min, float kept) {
+    return NomadStrings.get("nomad_flotilla", "screen_refusal_needs_min", levelName(min),
+        NomadUi.i(kept));
   }
 
   public static String refusalText(WorkOrders.Refusal refusal) {
@@ -473,8 +506,6 @@ public final class NomadFlotillaView {
         return NomadStrings.get("nomad_works", "wk_name_cargo_shuttle_bay");
       case Works.INSURANCE_OFFICE:
         return NomadStrings.get("nomad_works", "wk_name_insurance_office");
-      case Works.ASSAULT_COURSE:
-        return NomadStrings.get("nomad_works", "wk_name_assault_course");
       case Works.WELDING_SHOP:
         return NomadStrings.get("nomad_works", "wk_name_welding_shop");
       case Works.SHOPS:

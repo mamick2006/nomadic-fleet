@@ -66,6 +66,9 @@ public final class NomadWorkActions {
     SPLIT,
     STORE_OPEN,
     CREW_OPEN,
+    NEEDS_OPEN,
+    NEEDS_MIN,
+    MIGRANTS,
     CHECK;
 
     final String wire = name().toLowerCase(Locale.ROOT);
@@ -172,7 +175,7 @@ public final class NomadWorkActions {
     boolean exact = a.startsWith(EXACT);
     float n = number(exact ? a.substring(EXACT.length()) : a);
     return NomadPanelFigures.targetAfter(now, view.sheet.stock(good), store.minTarget,
-        view.sheet.spaceNeeds(), perUnit, exact, n);
+        Math.max(0f, view.sheet.spaceNeeds() - view.sheet.needs.holdSpace), perUnit, exact, n);
   }
 
   static float marinesTargetAfter(NomadFlotillaView view, String arg) {
@@ -246,6 +249,18 @@ public final class NomadWorkActions {
         return true;
       case CREW_OPEN:
         NomadStoresPanel.pressCrew();
+        return true;
+      case NEEDS_OPEN:
+        NomadStoresPanel.pressNeeds();
+        return true;
+      case NEEDS_MIN:
+        data.setMinNeedsLevel(nomad.campaign.econ.model.NeedsLevel.minimum(p.arg(0)).key);
+        NomadStoresPanel.closeNeeds();
+        data.markChanged();
+        return true;
+      case MIGRANTS:
+        data.setMigrantsAllowed(!data.isMigrantsAllowed());
+        data.markChanged();
         return true;
       case CHECK:
         NomadFlotillaTab.showFirstCounted(data);

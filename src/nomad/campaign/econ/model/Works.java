@@ -56,7 +56,6 @@ public final class Works {
   public static final String SCHOOL = "school";
   public static final String CARGO_SHUTTLE_BAY = "cargo_shuttle_bay";
   public static final String INSURANCE_OFFICE = "insurance_office";
-  public static final String ASSAULT_COURSE = "assault_course";
   public static final String WELDING_SHOP = "welding_shop";
   public static final String SHOPS = "shops";
   public static final String THEATER = "theater";
@@ -75,7 +74,7 @@ public final class Works {
       DORMITORY, OFFICER_ACADEMY, HOSPITAL, WATCH_STATIONS, TINKERING_FACILITIES,
       STORM_SHIELDING_WORKSHOP, PASSENGER_TERMINAL, PURCHASING_OFFICE, TUG_BAY, PANOPTICON, RESTORATION_BAY,
       DOMAIN_PARTS_WORKSHOP, GATE_FREIGHT_OFFICE, PATROL_SUPPLY_DEPOT, SCHOOL, CARGO_SHUTTLE_BAY, INSURANCE_OFFICE,
-      ASSAULT_COURSE, WELDING_SHOP, SHOPS, THEATER, LUXURY_QUARTERS));
+      WELDING_SHOP, SHOPS, THEATER, LUXURY_QUARTERS));
 
   public static final List<String> AMENITIES = Collections.unmodifiableList(Arrays.asList(
       SHOPS, THEATER, LUXURY_QUARTERS));
@@ -89,7 +88,7 @@ public final class Works {
       DORMITORY, OFFICER_ACADEMY, HOSPITAL, WATCH_STATIONS, TINKERING_FACILITIES,
       STORM_SHIELDING_WORKSHOP, PASSENGER_TERMINAL, PURCHASING_OFFICE, TUG_BAY, PANOPTICON, RESTORATION_BAY,
       DOMAIN_PARTS_WORKSHOP, GATE_FREIGHT_OFFICE, PATROL_SUPPLY_DEPOT, SCHOOL, CARGO_SHUTTLE_BAY, INSURANCE_OFFICE,
-      ASSAULT_COURSE, WELDING_SHOP, SHOPS, THEATER, LUXURY_QUARTERS));
+      WELDING_SHOP, SHOPS, THEATER, LUXURY_QUARTERS));
 
   public static final String BASIC_NEEDS = "basic_needs";
 

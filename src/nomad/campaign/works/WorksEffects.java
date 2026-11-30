@@ -120,30 +120,30 @@ public final class WorksEffects {
 
     if (l.resistMult != 1f) {
       stats.getDynamic().getStat(Stats.CORONA_EFFECT_MULT)
-          .modifyMult(Works.STORM_SHIELDING_WORKSHOP, l.resistMult);
+          .modifyMult(Works.STORM_SHIELDING_WORKSHOP, l.resistMult, name("wk_name_storm_shielding_workshop"));
     }
     if (l.pdRange != 0f) {
-      stats.getBeamPDWeaponRangeBonus().modifyFlat(Works.GUNNERY_RANGE, l.pdRange);
-      stats.getNonBeamPDWeaponRangeBonus().modifyFlat(Works.GUNNERY_RANGE, l.pdRange);
+      stats.getBeamPDWeaponRangeBonus().modifyFlat(Works.GUNNERY_RANGE, l.pdRange, name("wk_name_gunnery_range"));
+      stats.getNonBeamPDWeaponRangeBonus().modifyFlat(Works.GUNNERY_RANGE, l.pdRange, name("wk_name_gunnery_range"));
     }
     if (l.repairTimeMult != 1f) {
-      stats.getCombatWeaponRepairTimeMult().modifyMult(Works.DAMAGE_CONTROL_ROOM, l.repairTimeMult);
-      stats.getCombatEngineRepairTimeMult().modifyMult(Works.DAMAGE_CONTROL_ROOM, l.repairTimeMult);
+      stats.getCombatWeaponRepairTimeMult().modifyMult(Works.DAMAGE_CONTROL_ROOM, l.repairTimeMult, name("wk_name_damage_control_room"));
+      stats.getCombatEngineRepairTimeMult().modifyMult(Works.DAMAGE_CONTROL_ROOM, l.repairTimeMult, name("wk_name_damage_control_room"));
     }
     if (l.prideCr != 0f && isCrewed(stats)) {
-      stats.getMaxCombatReadiness().modifyFlat(Works.FAMILY_CABINS, l.prideCr);
+      stats.getMaxCombatReadiness().modifyFlat(Works.FAMILY_CABINS, l.prideCr, name("wk_name_family_cabins"));
     }
     if (l.pptPct != 0f) {
-      stats.getPeakCRDuration().modifyPercent(Works.WATCH_STATIONS, l.pptPct);
+      stats.getPeakCRDuration().modifyPercent(Works.WATCH_STATIONS, l.pptPct, name("wk_name_watch_stations"));
     }
     if (l.statPct != 0f) {
-      stats.getMaxTurnRate().modifyPercent(Works.TINKERING_FACILITIES, l.statPct);
-      stats.getMaxSpeed().modifyPercent(Works.TINKERING_FACILITIES, l.statPct);
-      stats.getFluxDissipation().modifyPercent(Works.TINKERING_FACILITIES, l.statPct);
-      stats.getFluxCapacity().modifyPercent(Works.TINKERING_FACILITIES, l.statPct);
+      stats.getMaxTurnRate().modifyPercent(Works.TINKERING_FACILITIES, l.statPct, name("wk_name_tinkering_facilities"));
+      stats.getMaxSpeed().modifyPercent(Works.TINKERING_FACILITIES, l.statPct, name("wk_name_tinkering_facilities"));
+      stats.getFluxDissipation().modifyPercent(Works.TINKERING_FACILITIES, l.statPct, name("wk_name_tinkering_facilities"));
+      stats.getFluxCapacity().modifyPercent(Works.TINKERING_FACILITIES, l.statPct, name("wk_name_tinkering_facilities"));
     }
     if (l.recoverMult != 1f) {
-      stats.getSuppliesToRecover().modifyMult(Works.WELDING_SHOP, l.recoverMult);
+      stats.getSuppliesToRecover().modifyMult(Works.WELDING_SHOP, l.recoverMult, name("wk_name_welding_shop"));
     }
   }
 
@@ -197,20 +197,23 @@ public final class WorksEffects {
     }
 
     if (l.surveyMult != 1f) {
-      fs.getDynamic().getStat(Stats.SURVEY_COST_MULT).modifyMult(Works.SURVEY_OFFICE, l.surveyMult);
+      fs.getDynamic().getStat(Stats.SURVEY_COST_MULT).modifyMult(Works.SURVEY_OFFICE, l.surveyMult,
+          name("wk_name_survey_office"));
     }
     if (l.detectedMult != 1f) {
-      fs.getDetectedRangeMod().modifyMult(Works.STEALTH_CONTROL_ROOM, l.detectedMult);
+      fs.getDetectedRangeMod().modifyMult(Works.STEALTH_CONTROL_ROOM, l.detectedMult,
+          name("wk_name_stealth_control_room"));
     }
     if (l.sensorPct != 0f) {
-      fs.getSensorRangeMod().modifyPercent(Works.SENSOR_STATION, l.sensorPct);
+      fs.getSensorRangeMod().modifyPercent(Works.SENSOR_STATION, l.sensorPct,
+          name("wk_name_sensor_station"));
     }
     if (l.groundRaidPct != 0f) {
-      fs.getDynamic().getMod(Stats.PLANETARY_OPERATIONS_MOD)
-          .modifyPercent(Works.RAID_TRAINING_GROUND, l.groundRaidPct);
+      fs.getDynamic().getMod(Stats.PLANETARY_OPERATIONS_MOD).modifyPercent(
+          Works.RAID_TRAINING_GROUND, l.groundRaidPct, name("wk_name_raid_training_ground"));
     }
     if (l.burn != 0f && needsMet) {
-      fs.getFleetwideMaxBurnMod().modifyFlat(Works.TUG_BAY, l.burn);
+      fs.getFleetwideMaxBurnMod().modifyFlat(Works.TUG_BAY, l.burn, name("wk_name_tug_bay"));
     }
 
     resyncShips(fleet, l.shipDigest());
@@ -224,7 +227,8 @@ public final class WorksEffects {
     if (ps != null) {
       ps.getOfficerNumber().unmodify(Works.OFFICER_ACADEMY);
       if (l.officers != 0f) {
-        ps.getOfficerNumber().modifyFlat(Works.OFFICER_ACADEMY, l.officers);
+        ps.getOfficerNumber().modifyFlat(Works.OFFICER_ACADEMY, l.officers,
+            name("wk_name_officer_academy"));
       }
       if (tick) {
         clearPluginOfficers(ps, k);
@@ -232,7 +236,8 @@ public final class WorksEffects {
       }
       ps.getDynamic().getMod(Stats.ALLOW_RESTORE_ANYWHERE).unmodify(Works.RESTORATION_BAY);
       if (l.restoreAnywhere && fleet == player) {
-        ps.getDynamic().getMod(Stats.ALLOW_RESTORE_ANYWHERE).modifyFlat(Works.RESTORATION_BAY, 1f);
+        ps.getDynamic().getMod(Stats.ALLOW_RESTORE_ANYWHERE).modifyFlat(Works.RESTORATION_BAY, 1f,
+            name("wk_name_restoration_bay"));
       }
     }
 
@@ -272,9 +277,9 @@ public final class WorksEffects {
     for (FleetMemberAPI m : members) {
       if (yards) {
         m.getStats().getBaseCRRecoveryRatePercentPerDay()
-            .modifyPercent(Works.REPAIR_YARD, l.yardsCrPct);
+            .modifyPercent(Works.REPAIR_YARD, l.yardsCrPct, name("wk_name_repair_yard"));
         m.getStats().getRepairRatePercentPerDay()
-            .modifyPercent(Works.REPAIR_YARD, l.yardsRepairPct);
+            .modifyPercent(Works.REPAIR_YARD, l.yardsRepairPct, name("wk_name_repair_yard"));
       } else {
         clearYardsStats(m);
       }
@@ -364,6 +369,7 @@ public final class WorksEffects {
     List<String> written = new ArrayList<String>();
     for (Map.Entry<String, Map<NomadFleetStat, Float>> row : pluginStats.entrySet()) {
       String id = row.getKey();
+      String label = rowName(id);
       written.add(id);
       for (Map.Entry<NomadFleetStat, Float> ask : row.getValue().entrySet()) {
         float amount = ask.getValue() == null ? 0f : ask.getValue();
@@ -372,19 +378,19 @@ public final class WorksEffects {
         }
         switch (ask.getKey()) {
           case SENSOR_RANGE_PERCENT:
-            fs.getSensorRangeMod().modifyPercent(id, amount);
+            fs.getSensorRangeMod().modifyPercent(id, amount, label);
             break;
           case SENSOR_PROFILE_PERCENT:
-            fs.getDetectedRangeMod().modifyPercent(id, amount);
+            fs.getDetectedRangeMod().modifyPercent(id, amount, label);
             break;
           case MAX_BURN:
-            fs.getFleetwideMaxBurnMod().modifyFlat(id, amount);
+            fs.getFleetwideMaxBurnMod().modifyFlat(id, amount, label);
             break;
           case SURVEY_COST_PERCENT:
-            fs.getDynamic().getStat(Stats.SURVEY_COST_MULT).modifyPercent(id, amount);
+            fs.getDynamic().getStat(Stats.SURVEY_COST_MULT).modifyPercent(id, amount, label);
             break;
           case GROUND_RAID_PERCENT:
-            fs.getDynamic().getMod(Stats.PLANETARY_OPERATIONS_MOD).modifyPercent(id, amount);
+            fs.getDynamic().getMod(Stats.PLANETARY_OPERATIONS_MOD).modifyPercent(id, amount, label);
             break;
           default:
             break;
@@ -417,7 +423,7 @@ public final class WorksEffects {
     for (Map.Entry<String, Map<NomadFleetStat, Float>> row : pluginStats.entrySet()) {
       Float slots = row.getValue().get(NomadFleetStat.OFFICER_SLOTS);
       if (slots != null && slots != 0f) {
-        ps.getOfficerNumber().modifyFlat(row.getKey(), slots);
+        ps.getOfficerNumber().modifyFlat(row.getKey(), slots, rowName(row.getKey()));
         written.add(row.getKey());
       }
     }
@@ -433,6 +439,18 @@ public final class WorksEffects {
   private static void clearYardsStats(FleetMemberAPI m) {
     m.getStats().getBaseCRRecoveryRatePercentPerDay().unmodify(Works.REPAIR_YARD);
     m.getStats().getRepairRatePercentPerDay().unmodify(Works.REPAIR_YARD);
+  }
+
+  private static String name(String key) {
+    return nomad.NomadStrings.get("nomad_works", key);
+  }
+
+  private static String rowName(String id) {
+    nomad.campaign.econ.model.WorkDef def = WorkCatalogTable.read().work(id);
+    if (def != null && def.name != null && !def.name.isEmpty()) {
+      return def.name;
+    }
+    return nomad.ui.NomadItems.displayName(id);
   }
 
   public static class PDDamageMod implements DamageDealtModifier {

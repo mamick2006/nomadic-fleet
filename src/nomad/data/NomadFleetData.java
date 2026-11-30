@@ -174,6 +174,8 @@ public class NomadFleetData {
     lastCargoFull = false;
     lastFuelFull = false;
     lastNeedsLevel = null;
+    minNeedsLevel = null;
+    migrantsOff = false;
     lastTickTimestamp = 0L;
     lastTickOrders = 0;
     lastTickResidents = 0f;
@@ -515,6 +517,8 @@ public class NomadFleetData {
   private Map<String, Float> storeTargets;
   private Map<String, Integer> storeFlags;
   private String lastNeedsLevel;
+  private String minNeedsLevel;
+  private boolean migrantsOff;
 
   public List<nomad.campaign.econ.model.WorkState> getWorkStates() {
     if (workStates == null) {
@@ -614,6 +618,22 @@ public class NomadFleetData {
     allocSerial++;
   }
 
+  public String getMinNeedsLevel() {
+    return minNeedsLevel;
+  }
+
+  public void setMinNeedsLevel(String levelKey) {
+    this.minNeedsLevel = levelKey;
+  }
+
+  public boolean isMigrantsAllowed() {
+    return !migrantsOff;
+  }
+
+  public void setMigrantsAllowed(boolean allowed) {
+    this.migrantsOff = !allowed;
+  }
+
   public String getLastNeedsLevel() {
     return lastNeedsLevel;
   }
@@ -668,6 +688,16 @@ public class NomadFleetData {
 
   public void setSuppliesOwed(float supplies) {
     this.suppliesOwed = supplies > 0f ? supplies : 0f;
+  }
+
+  private float detachedCrew;
+
+  public float getDetachedCrew() {
+    return detachedCrew;
+  }
+
+  public void setDetachedCrew(float crew) {
+    this.detachedCrew = crew > 0f ? crew : 0f;
   }
 
   private transient nomad.campaign.NomadMiningResolver.Cache miningCache;

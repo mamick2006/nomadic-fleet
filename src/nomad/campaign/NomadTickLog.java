@@ -30,9 +30,10 @@ final class NomadTickLog {
   static void record(NomadFleetData data, TickSheet sheet) {
     FlotillaState s = sheet.s;
     boolean orderGiven = TickFeed.orderGiven(data.getLastTickOrders(),
-        TickFeed.orders(s.works, s.target, s.items, s.detached), data.getLastTickResidents(),
-        s.residents);
-    data.setLastTickStamp(TickFeed.orders(sheet.works, s.target, s.items, s.detached),
+        TickFeed.orders(s.works, s.target, s.items, s.detached, s.minLevel),
+        data.getLastTickResidents(), s.residents);
+    data.setLastTickStamp(
+        TickFeed.orders(sheet.works, s.target, s.items, s.detached, s.minLevel),
         sheet.residents);
     if (sheet.events.isEmpty()) {
       return;

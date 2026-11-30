@@ -350,8 +350,13 @@ public final class NomadFlotillaTab {
 
   private static void headings(CustomPanelAPI content, NomadGrid grid,
       final NomadFlotillaView view, List<WorkState> production, List<WorkState> support) {
-    heading(content, grid.heading(0), NomadStrings.get("nomad_flotilla", "ui2_head_production",
-        Integer.toString(running(view, production)), Integer.toString(production.size())),
+    String ran = Integer.toString(running(view, production));
+    String built = Integer.toString(production.size());
+    String withUnit = NomadStrings.get("nomad_flotilla", "ui2_head_production_month", ran, built);
+    NomadGrid.Box bar = grid.heading(0);
+    heading(content, bar,
+        bar != null && NomadText.need(withUnit, NomadUi.BUTTON) <= NomadText.box(bar.w) ? withUnit
+            : NomadStrings.get("nomad_flotilla", "ui2_head_production", ran, built),
         NomadUi.base(), null);
 
     NeedsLevel level = view.paused || view.sheet.needs == null ? null : view.sheet.needs.level;

@@ -28,6 +28,15 @@ public enum NeedsLevel {
     return this == OPULENT ? null : values()[ordinal() + 1];
   }
 
+  public static NeedsLevel minimum(String key) {
+    for (NeedsLevel level : values()) {
+      if (level.key.equals(key)) {
+        return level;
+      }
+    }
+    return SPARTAN;
+  }
+
   public NeedsLevel below() {
     return this == NON_EXISTENT ? null : values()[ordinal() - 1];
   }

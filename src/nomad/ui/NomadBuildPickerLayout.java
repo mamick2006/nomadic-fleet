@@ -11,7 +11,9 @@ public final class NomadBuildPickerLayout {
   public static final int NEEDS = 2;
   public static final int COST = 3;
   public static final int BUILD = 4;
-  public static final int COUNT = 5;
+  public static final int SPACE = 5;
+  public static final int STAFF = 6;
+  public static final int COUNT = 7;
 
   public static final float GAP = 10f;
   public static final float THUMB_W = 192f;
@@ -20,7 +22,11 @@ public final class NomadBuildPickerLayout {
   public static final float ROW_H = THUMB_H;
   public static final float NAME_MIN = 260f;
   public static final float NEEDS_W = 190f;
-  public static final float SIDE_W = 110f;
+  public static final float SPACE_W = 42f;
+  public static final float STAFF_W = 34f;
+  public static final float COST_W = 60f;
+  public static final float FIGURE_GAP = 6f;
+  public static final float SIDE_W = SPACE_W + FIGURE_GAP + STAFF_W + FIGURE_GAP + COST_W;
   public static final float BUILD_W = 90f;
   public static final float BUTTON_H = 22f;
   public static final float LINE_H = 15f;
@@ -57,12 +63,18 @@ public final class NomadBuildPickerLayout {
       case NAME:
       case NEEDS:
       case COST:
+      case SPACE:
+      case STAFF:
         return NAME_Y;
       case BUILD:
         return BUILD_Y;
       default:
         return 0f;
     }
+  }
+
+  public float sideX() {
+    return shown(SPACE) ? x[SPACE] : x[COST];
   }
 
   public float sentenceWidth(boolean tagged) {
@@ -94,12 +106,18 @@ public final class NomadBuildPickerLayout {
       thumbW = 0f;
     }
     NomadBuildPickerLayout out = new NomadBuildPickerLayout(thumbW * (THUMB_H / THUMB_W));
-    out.x[COST] = rowW - side;
-    out.w[COST] = side;
+    boolean figures = side >= SIDE_W;
+    float costW = figures ? COST_W : side;
+    out.x[COST] = rowW - costW;
+    out.w[COST] = costW;
+    out.x[STAFF] = out.x[COST] - (figures ? FIGURE_GAP + STAFF_W : 0f);
+    out.w[STAFF] = figures ? STAFF_W : 0f;
+    out.x[SPACE] = out.x[STAFF] - (figures ? FIGURE_GAP + SPACE_W : 0f);
+    out.w[SPACE] = figures ? SPACE_W : 0f;
     float buildW = Math.min(BUILD_W, side);
     out.x[BUILD] = rowW - buildW;
     out.w[BUILD] = buildW;
-    out.x[NEEDS] = out.x[COST] - GAP - (tag ? NEEDS_W : 0f);
+    out.x[NEEDS] = rowW - side - GAP - (tag ? NEEDS_W : 0f);
     out.w[NEEDS] = tag ? NEEDS_W : 0f;
     out.x[THUMB] = 0f;
     out.w[THUMB] = thumbW;

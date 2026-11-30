@@ -12,6 +12,7 @@ import nomad.campaign.econ.model.Prereq;
 import nomad.campaign.econ.model.Prereqs;
 import nomad.campaign.econ.model.Priority;
 import nomad.campaign.econ.model.Production;
+import nomad.campaign.econ.model.Staffing;
 import nomad.campaign.econ.model.StoreFlags;
 import nomad.campaign.econ.model.TickSheet;
 import nomad.campaign.econ.model.WorkDef;
@@ -252,6 +253,27 @@ public final class NomadWorkCardModel {
       return capFirst(flotillaStrings.get("card_reason_marines_no_room"));
     }
     return capFirst(whyText(why, goodName, levelName, flotillaStrings));
+  }
+
+  public static String shortLine(int residentsShort, Strings flotillaStrings) {
+    return residentsShort == 1 ? flotillaStrings.get("card_reason_needs_resident_one")
+        : flotillaStrings.get("ui2_picker_needs_residents",
+            NomadPanelFigures.heads(residentsShort));
+  }
+
+  public static String pickerUnstaffedLine(String staff, int shortBy, Strings flotillaStrings) {
+    return shortBy == 1 ? flotillaStrings.get("ui2_picker_unstaffed_one", staff)
+        : flotillaStrings.get("ui2_picker_unstaffed", staff, NomadPanelFigures.heads(shortBy));
+  }
+
+  public static String crewNeedsLine(String has, String had, Strings flotillaStrings) {
+    return "1".equals(has) ? flotillaStrings.get("crew_move_needs_one", had)
+        : flotillaStrings.get("crew_move_needs", has, had);
+  }
+
+  public static String foundryShortLine(int more, Strings autoforgeStrings) {
+    return more == 1 ? autoforgeStrings.get("fo_line_unstaffed_short_one")
+        : autoforgeStrings.get("fo_line_unstaffed_short", NomadPanelFigures.heads(more));
   }
 
   public static String keepsText(String space, Strings flotillaStrings) {
@@ -587,12 +609,14 @@ public final class NomadWorkCardModel {
     public final Why why;
     public final String good;
     public final Prereq prereq;
+    public final int residentsShort;
 
-    State(Shown shown, Why why, String good, Prereq prereq) {
+    State(Shown shown, Why why, String good, Prereq prereq, int residentsShort) {
       this.shown = shown;
       this.why = why;
       this.good = good;
       this.prereq = prereq;
+      this.residentsShort = residentsShort;
     }
   }
 
@@ -609,10 +633,12 @@ public final class NomadWorkCardModel {
     if (why == Why.QUEUE_WAITING && Foundry.benchOn(sheet)) {
       why = Why.QUEUE_STOPS_BENCH;
     }
+    float shortBy = why == Why.NO_RESIDENTS && run != null ? Staffing.shortOf(sheet, run.id) : 0f;
+    int residentsShort = shortBy > 0f ? Math.max(1, (int) Math.ceil(shortBy)) : 0;
     String good = shown == Shown.IDLE ? blockingGood(sheet, run) : null;
     Prereq prereq = shown == Shown.LACKING && w != null
         ? Prereqs.firstUnmet(sheet.s.prereqs, w.id, w.size) : null;
-    return new State(shown, why, good, prereq);
+    return new State(shown, why, good, prereq, residentsShort);
   }
 
   public interface Strings {

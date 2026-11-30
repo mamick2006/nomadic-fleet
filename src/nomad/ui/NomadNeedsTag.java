@@ -80,16 +80,15 @@ public final class NomadNeedsTag {
     if (d == Direction.SAME) {
       return null;
     }
-    String efficiency = after == NeedsLevel.NON_EXISTENT ? null
+    String efficiency = after == NeedsLevel.NON_EXISTENT
+        ? NomadText.fit(flotillaStrings.get("needs_effect_none_run"), box, m)
         : NomadText.fit(flotillaStrings.get("ui2_picker_needs_efficiency",
             efficiencyPct(effNow), efficiencyPct(effAfter)), box, m);
     String name = levelName(after, flotillaStrings);
     String top = d == Direction.UP ? flotillaStrings.get("ui2_picker_needs_rise")
         : flotillaStrings.get("ui2_picker_needs_fall");
     String bottom = name;
-    if (d == Direction.DOWN && stopsEveryWork(now, after)) {
-      bottom = flotillaStrings.get("ui2_picker_needs_level_none_run", name);
-    } else if (d == Direction.DOWN && residentsWouldLeave) {
+    if (d == Direction.DOWN && residentsWouldLeave && !stopsEveryWork(now, after)) {
       bottom = flotillaStrings.get("ui2_picker_needs_level_leave", name);
     }
     if (!fits(bottom, box, m)) {

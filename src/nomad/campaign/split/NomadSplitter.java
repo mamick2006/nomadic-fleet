@@ -51,6 +51,7 @@ import nomad.campaign.econ.Commod;
 import nomad.campaign.econ.NomadCapacity;
 import nomad.campaign.econ.RejoinReport;
 import nomad.campaign.econ.ShellRules;
+import nomad.campaign.econ.SplitCrew;
 import nomad.campaign.econ.SplitShortfall;
 import nomad.campaign.econ.Wreckage;
 import nomad.campaign.econ.model.Detached;
@@ -126,6 +127,7 @@ public final class NomadSplitter {
 
     List<FleetMemberAPI> moving = splitMembers(player);
     NomadCapacity.Capacity atSplit = NomadCapacityUtil.forMembers(moving);
+    float crewGoing = crewMoving(player, moving);
     PersonAPI bestOfficer = null;
     int bestLevel = -1;
     for (FleetMemberAPI m : moving) {
@@ -168,6 +170,10 @@ public final class NomadSplitter {
     data.setDetached(true);
     data.setDetachedFleetId(detached.getId());
     data.freezeCapacity(atSplit.space, atSplit.berths);
+    if (crewGoing >= 1f) {
+      player.getCargo().removeCrew((int) crewGoing);
+    }
+    data.setDetachedCrew(data.getDetachedCrew() + crewGoing);
     NomadManager mgr = NomadManager.getInstance();
     if (mgr != null) {
       mgr.rescanForFlagship();
@@ -354,6 +360,7 @@ public final class NomadSplitter {
     public final float crewBefore;
     public final float crewAfter;
     public final float crewHeld;
+    public float crewMoving;
     public final float burnGain;
     public float flotillaSpaceAfter;
     public float flotillaBerthsAfter;
@@ -410,6 +417,7 @@ public final class NomadSplitter {
       fuelGone += m.getFuelCapacity();
       crewGone += m.getMaxCrew();
     }
+    float crewMoving = crewMoving(player, leaving);
 
     float slowestNow = Float.MAX_VALUE;
     float slowestAfter = Float.MAX_VALUE;
@@ -431,11 +439,34 @@ public final class NomadSplitter {
         hold.getMaxCapacity(), Math.max(0f, hold.getMaxCapacity() - cargoGone), hold.getSpaceUsed(),
         hold.getMaxFuel(), Math.max(0f, hold.getMaxFuel() - fuelGone), hold.getFuel(),
         hold.getMaxPersonnel(), Math.max(0f, hold.getMaxPersonnel() - crewGone),
-        hold.getTotalPersonnel(), burnGain);
+        Math.max(0f, hold.getTotalPersonnel() - crewMoving), burnGain);
+    p.crewMoving = crewMoving;
     NomadCapacity.Capacity frozen = NomadCapacityUtil.forMembers(leaving);
     p.flotillaSpaceAfter = frozen.space;
     p.flotillaBerthsAfter = frozen.berths;
     return p;
+  }
+
+  private static float crewMoving(CampaignFleetAPI player, List<FleetMemberAPI> leaving) {
+    float minGone = 0f;
+    float maxGone = 0f;
+    for (FleetMemberAPI m : leaving) {
+      minGone += m.getMinCrew();
+      maxGone += m.getMaxCrew();
+    }
+    CargoAPI hold = player.getCargo();
+    return SplitCrew.moving(hold.getCrew(), hold.getTotalPersonnel(),
+        hold.getMaxPersonnel() - maxGone, minGone, maxGone);
+  }
+
+  private static float minCrew(List<FleetMemberAPI> members) {
+    float n = 0f;
+    for (FleetMemberAPI m : members) {
+      if (m != null) {
+        n += m.getMinCrew();
+      }
+    }
+    return n;
   }
 
   public static SplitShortfall shortfall() {
@@ -475,6 +506,11 @@ public final class NomadSplitter {
     Detached.bringHome(new FleetSide(detached), new FleetSide(player));
     player.getFleetData().ensureHasFlagship();
     Detached.Settlement paid = settleOwed(data, player.getCargo());
+    int crewBack = (int) Math.floor(data.getDetachedCrew());
+    if (crewBack > 0) {
+      player.getCargo().addCrew(crewBack);
+    }
+    data.setDetachedCrew(0f);
 
     data.setDetached(false);
     data.setDetachedFleetId(null);
@@ -619,6 +655,9 @@ public final class NomadSplitter {
       if (data != null && data.getDetachedFleetId() != null) {
         data.setDetachedFleetId(null);
       }
+      if (data != null && data.getDetachedCrew() > 0f) {
+        data.setDetachedCrew(0f);
+      }
       return;
     }
     reattachListener(f);
@@ -651,6 +690,7 @@ public final class NomadSplitter {
     }
     NomadAutoforge.clear(data);
     data.setSuppliesOwed(0f);
+    data.setDetachedCrew(0f);
     data.getInstalledItems().clear();
     data.setDetached(false);
     data.setDetachedFleetId(null);
@@ -696,6 +736,7 @@ public final class NomadSplitter {
     }
     data.setDetachedFleetId(null);
     data.clearFrozenCapacity();
+    data.setDetachedCrew(0f);
     data.markChanged();
     int ships = lost.size();
     NomadHistory.add(data, ships == 1
@@ -721,6 +762,8 @@ public final class NomadSplitter {
           Detached.afterLoss(data.getFrozenBerths(), left.berths, gone.berths));
       data.bumpAllocSerial();
     }
+    data.setDetachedCrew(SplitCrew.afterLoss(data.getDetachedCrew(),
+        minCrew(fleet.getFleetData().getMembersListCopy()), minCrew(lost)));
     int officers = retireOfficers(lost);
     int ships = lost.size();
     NomadHistory.add(data, ships == 1

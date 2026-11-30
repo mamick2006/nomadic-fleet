@@ -54,6 +54,8 @@ public final class NomadHomeFigures {
   public static final float MARK_STEP = 20f;
   public static final float PARTS_GAP = 10f;
 
+  public static final float TOP_TIP_W = 380f;
+
   public static final class Layout {
 
     public final float w;
@@ -67,10 +69,15 @@ public final class NomadHomeFigures {
     public final NomadGrid.Box spaceCaption;
     public final NomadGrid.Box spaceBar;
     public final NomadGrid.Box spaceParts;
+    public final NomadGrid.Box spaceParts2;
     public final NomadGrid.Box space;
     public final NomadGrid.Box stores;
 
-    Layout(float w, float h, float heroH, float crewUsed) {
+    public final NomadGrid.Box minButton;
+    public final NomadGrid.Box minRow;
+
+    Layout(float w, float h, float heroH, float crewUsed, boolean minOpen,
+        boolean spaceTwoRows) {
       this.w = w;
       this.h = h;
       hero = new NomadGrid.Box(0f, 0f, w, heroH);
@@ -78,12 +85,17 @@ public final class NomadHomeFigures {
       line1 = new NomadGrid.Box(0f, heroH + LINE1_DOWN, w, LINE_H);
       line2 = new NomadGrid.Box(0f, heroH + LINE2_DOWN, w, LINE_H);
       heroHover = new NomadGrid.Box(0f, 0f, w, line2.bottom());
-      crew = new NomadGrid.Box(0f, heroH + CREW_DOWN, w, CREW_H);
+      minButton = new NomadGrid.Box(MIN_INSET, MIN_INSET, MIN_W, MIN_H);
+      minRow = new NomadGrid.Box(0f, line2.bottom() + MIN_ROW_GAP, w, minOpen ? MIN_H : 0f);
+      float rowH = minOpen ? MIN_H + MIN_ROW_GAP : 0f;
+      crew = new NomadGrid.Box(0f, heroH + CREW_DOWN + rowH, w, CREW_H);
       float top = crew.y + Math.max(0f, crewUsed) + BLOCK_GAP;
       spaceCaption = new NomadGrid.Box(0f, top, w, LINE_H);
       spaceBar = new NomadGrid.Box(0f, top + BAR_DOWN, w, BAR_H);
       spaceParts = new NomadGrid.Box(0f, top + PARTS_DOWN, w, LINE_H);
-      space = new NomadGrid.Box(0f, top, w, SPACE_H);
+      spaceParts2 = new NomadGrid.Box(0f, top + PARTS_DOWN + LINE_H, w,
+          spaceTwoRows ? LINE_H : 0f);
+      space = new NomadGrid.Box(0f, top, w, SPACE_H + spaceParts2.h);
       float storesY = space.bottom() + STORES_GAP;
       stores = new NomadGrid.Box(0f, storesY, w, Math.max(0f, h - storesY));
     }
@@ -115,7 +127,36 @@ public final class NomadHomeFigures {
   }
 
   public static Layout layout(float w, float h, float heroH, float crewUsed) {
-    return new Layout(w, h, heroH, crewUsed);
+    return new Layout(w, h, heroH, crewUsed, false, false);
+  }
+
+  public static Layout layout(float w, float h, float heroH, float crewUsed, boolean minOpen) {
+    return new Layout(w, h, heroH, crewUsed, minOpen, false);
+  }
+
+  public static Layout layout(float w, float h, float heroH, float crewUsed, boolean minOpen,
+      boolean spaceTwoRows) {
+    return new Layout(w, h, heroH, crewUsed, minOpen, spaceTwoRows);
+  }
+
+  public static final float MIN_INSET = 6f;
+  public static final float MIN_W = 130f;
+  public static final float MIN_H = 20f;
+  public static final float MIN_ROW_GAP = 4f;
+
+  public static final float BUTTON_PAD = 16f;
+
+  public static NomadGrid.Box minButton(float wordW, boolean marked) {
+    float bw = Math.max(MIN_W, wordW + BUTTON_PAD);
+    return new NomadGrid.Box(MIN_INSET, MIN_INSET, bw + (marked ? MARK_STEP : 0f), MIN_H);
+  }
+
+  public static float migrantsW(float yesW, float noW) {
+    return Math.max(yesW, noW) + BUTTON_PAD;
+  }
+
+  public static NomadGrid.Box migrantsButton(float w, float bw) {
+    return new NomadGrid.Box(w - MIN_INSET - bw, MIN_INSET, bw, MIN_H);
   }
 
   public static int pipsLit(NeedsLevel level, boolean paused) {
@@ -170,26 +211,63 @@ public final class NomadHomeFigures {
 
     public final int total;
     public final int used;
-    public final int needs;
+    public final int free;
+    public final int inNeeds;
+    public final int unused;
     public final int works;
     public final int stores;
     public final float usedShare;
+    public final float inNeedsShare;
     public final boolean over;
 
-    SpaceParts(float space, float worksF, float storesF) {
+    SpaceParts(float space, float worksF, float storesF, float needsUsed, boolean paused) {
       float usedF = Math.max(0f, worksF) + Math.max(0f, storesF);
       total = Math.round(Math.max(0f, space));
       over = usedF > space + 0.5f;
       used = over ? Math.round(usedF) : Math.min(total, Math.round(usedF));
-      needs = Math.max(0, total - used);
+      free = Math.max(0, total - used);
+      int[] split = usedAndUnused(free, needsUsed, paused);
+      inNeeds = split[0];
+      unused = split[1];
       works = Math.min(used, Math.round(Math.max(0f, worksF)));
       stores = used - works;
       usedShare = space <= 0f ? 0f : Math.max(0f, Math.min(1f, usedF / space));
+      inNeedsShare = free <= 0 ? 0f : (1f - usedShare) * inNeeds / (float) free;
     }
   }
 
-  public static SpaceParts spaceParts(float space, float works, float stores) {
-    return new SpaceParts(space, works, stores);
+  public static SpaceParts spaceParts(float space, float works, float stores, float needsUsed,
+      boolean paused) {
+    return new SpaceParts(space, works, stores, needsUsed, paused);
+  }
+
+  public static final class MinWarning {
+
+    public static final MinWarning NONE = new MinWarning(false, new ArrayList<String>());
+
+    public final boolean mark;
+    public final List<String> suspends;
+
+    MinWarning(boolean mark, List<String> suspends) {
+      this.mark = mark;
+      this.suspends = suspends;
+    }
+  }
+
+  public static MinWarning minWarning(nomad.campaign.econ.model.FlotillaState s,
+      nomad.campaign.econ.model.TickSheet sheet,
+      nomad.campaign.econ.model.WorkCatalog catalog, Rules k,
+      nomad.campaign.econ.EconConstants shared) {
+    if (s.paused || sheet == null || sheet.needs == null || !sheet.needs.belowMin) {
+      return MinWarning.NONE;
+    }
+    List<String> ids = nomad.campaign.econ.model.Capacity.wouldSuspend(s, catalog, k, shared);
+    return new MinWarning(ids.isEmpty(), ids);
+  }
+
+  public static int[] usedAndUnused(int has, float used, boolean paused) {
+    int u = paused ? has : Math.max(0, Math.min(has, Math.round(used)));
+    return new int[] { u, has - u };
   }
 
   public static float[] barParts(float w, float firstShare, float secondShare) {
@@ -206,6 +284,42 @@ public final class NomadHomeFigures {
       }
     }
     return new float[] { first, first + gap, second };
+  }
+
+  public static boolean partsOnTwoRows(float leftW, float centreW, float rightW, float w) {
+    float sum = 0f;
+    int n = 0;
+    for (float x : new float[] { leftW, centreW, rightW }) {
+      if (x > 0f) {
+        sum += x;
+        n++;
+      }
+    }
+    return n > 1 && sum + PARTS_GAP * (n - 1) > w;
+  }
+
+  public static final class PartsPlace {
+
+    public final float leftW;
+    public final float centreX;
+    public final float centreW;
+    public final float rightX;
+    public final float rightW;
+    public final boolean rightOnRow2;
+
+    public PartsPlace(float leftW, float centreW, float rightW, float w, boolean twoRows) {
+      this.leftW = Math.min(w, leftW);
+      this.rightW = Math.min(w, rightW);
+      this.rightX = w - this.rightW;
+      this.rightOnRow2 = twoRows && rightW > 0f;
+      float rowRightW = rightOnRow2 ? 0f : this.rightW;
+      float from = this.leftW > 0f ? this.leftW + PARTS_GAP : 0f;
+      float to = rowRightW > 0f ? w - rowRightW - PARTS_GAP : w;
+      float cw = Math.max(0f, Math.min(centreW, to - from));
+      this.centreW = centreW > 0f ? cw : 0f;
+      float x = rightW > 0f ? Math.min(to - cw, (w - cw) / 2f) : to - cw;
+      this.centreX = Math.max(from, x);
+    }
   }
 
   public static boolean partsBothFit(float leftW, float rightW, float w) {

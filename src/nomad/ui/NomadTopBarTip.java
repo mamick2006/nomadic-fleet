@@ -27,7 +27,7 @@ public final class NomadTopBarTip {
   private NomadTopBarTip() {
   }
 
-  public static final float WIDTH = 380f;
+  public static final float WIDTH = NomadHomeFigures.TOP_TIP_W;
 
   private static final float INNER = WIDTH - 2f * NomadText.INSET;
   private static final float PAD = 3f;
@@ -186,10 +186,7 @@ public final class NomadTopBarTip {
     WorkState w = t.work(a.workId);
     NomadWorkCardModel.Why why = a.state.why;
     if (a.state.shown == NomadWorkCardModel.Shown.SUSPENDED && w != null) {
-      boolean returns = Capacity.wouldReturn(t.s, w.id, t.catalog, t.k, t.shared);
-      boolean holdFull = !returns
-          && Capacity.heldOutByHold(t.s, w.id, t.catalog, t.k, t.shared);
-      why = NomadWorkCardModel.suspendedWhy(returns, holdFull, Capacity.spaceHeld(w, t.catalog), t.spaceNeeds());
+      why = NomadFlotillaView.suspendedWhy(t, w);
     }
     return NomadWorkCardModel.stateText(a.state.shown, why,
         NomadFlotillaView.reasonName(a.state, Float.MAX_VALUE), levelName, 0,
@@ -219,17 +216,17 @@ public final class NomadTopBarTip {
     Color needs = NomadHomeColumn.levelColor(NomadHomeColumn.level(r));
 
     NomadPanelFigures.ResidentParts res = NomadPanelFigures.residentParts(t.residents,
-        t.working, t.berths);
+        t.working, t.berths, r.usedResidents, t.s.paused);
     int over = NomadPanelFigures.overBerths(t.residents, t.berths);
     boolean resShort = NomadHomeFigures.residentsShort(r);
     String count = NomadPanelFigures.heads(res.residents);
     String berths = NomadPanelFigures.heads(t.berths);
     Words left;
-    Words right;
+    Words centre = null;
+    Words right = null;
     if (over > 0) {
       left = new Words(NomadStrings.get("nomad_flotilla", "ui3_over_berths",
           NomadPanelFigures.heads(over)), NomadUi.warn(), null, null);
-      right = null;
     } else {
       String working = NomadPanelFigures.heads(res.working);
       left = new Words(NomadStrings.get("nomad_flotilla", "top_residents_working", working),
@@ -241,9 +238,11 @@ public final class NomadTopBarTip {
             NomadPanelFigures.heads(shown[0]), NomadFlotillaView.levelName(r.next),
             NomadPanelFigures.heads(shown[1])), NomadUi.warn(), null, null);
       } else {
-        String inNeeds = NomadPanelFigures.heads(res.needs);
-        right = new Words(NomadStrings.get("nomad_flotilla", "top_residents_needs", inNeeds),
+        String inNeeds = NomadPanelFigures.heads(res.inNeeds);
+        centre = new Words(NomadStrings.get("nomad_flotilla", "top_residents_needs", inNeeds),
             NomadUi.text(), inNeeds, needs);
+        right = unused(res.unused, NomadPanelFigures.heads(res.unused),
+            "top_residents_unused");
       }
     }
     bar(tip, UNDER_HEAD, NomadStrings.get("nomad_flotilla", "panels_residents_title"),
@@ -251,36 +250,46 @@ public final class NomadTopBarTip {
         new Words(NomadStrings.get("nomad_flotilla", "ui2_residents_value", count, berths),
             NomadUi.text(), null, NomadUi.hl()),
         new String[] { count, berths },
-        NomadHomeFigures.barParts(INNER, res.workingShare, res.needsShare), used, needs, left,
-        right);
+        NomadHomeFigures.barParts(INNER, res.workingShare, res.inNeedsShare), used, needs, left,
+        centre, right);
 
     NomadHomeFigures.SpaceParts space = NomadHomeFigures.spaceParts(t.space, t.spaceWorks,
-        t.spaceStores);
+        t.spaceStores, r.usedSpace, t.s.paused);
     boolean spaceShort = NomadHomeFigures.spaceShort(r);
     String total = NomadHomeFigures.whole(space.total);
     String usedN = NomadHomeFigures.whole(space.used);
     left = new Words(NomadStrings.get("nomad_flotilla", "ui3_space_used", usedN), NomadUi.text(),
         usedN, space.over ? NomadUi.warn() : used);
+    centre = null;
     if (spaceShort) {
       int[] shown = NomadHomeFigures.hasAndRequires(r.haveSpace, r.nextSpace, r.wantSpace);
       right = new Words(NomadStrings.get("nomad_flotilla", "ui3_bar_short",
           NomadHomeFigures.whole(shown[0]), NomadFlotillaView.levelName(r.next),
           NomadHomeFigures.whole(shown[1])), NomadUi.warn(), null, null);
     } else {
-      String needsN = NomadHomeFigures.whole(space.needs);
-      right = new Words(NomadStrings.get("nomad_flotilla", "top_space_needs", needsN),
+      String needsN = NomadHomeFigures.whole(space.inNeeds);
+      centre = new Words(NomadStrings.get("nomad_flotilla", "top_space_needs", needsN),
           NomadUi.text(), needsN, needs);
+      right = unused(space.unused, NomadHomeFigures.whole(space.unused), "top_space_unused");
     }
     bar(tip, GROUP, NomadStrings.get("nomad_flotilla", "panels_space_title"), spaceShort,
         new Words(total, NomadUi.hl(), null, null), null,
-        NomadHomeFigures.barParts(INNER, space.usedShare, 1f - space.usedShare), used, needs,
-        left, right);
+        NomadHomeFigures.barParts(INNER, space.usedShare, space.inNeedsShare), used, needs,
+        left, centre, right);
+  }
+
+  private static Words unused(int n, String shown, String key) {
+    return n > 0 ? new Words(NomadStrings.get("nomad_flotilla", key, shown), NomadUi.text(),
+        shown, NomadUi.hl()) : null;
   }
 
   private static void bar(TooltipMakerAPI tip, float pad, String caption, boolean mark,
       Words whole, String[] wholeNumbers, float[] px, Color first, Color second, Words left,
-      Words right) {
-    CustomPanelAPI block = Global.getSettings().createCustom(INNER, BLOCK_H, null);
+      Words centre, Words right) {
+    boolean twoRows = NomadHomeFigures.partsOnTwoRows(width(left), width(centre), width(right),
+        INNER);
+    float row2 = twoRows ? NomadHomeFigures.LINE_H : 0f;
+    CustomPanelAPI block = Global.getSettings().createCustom(INNER, BLOCK_H + row2, null);
     float captionX = 0f;
     if (mark) {
       NomadMark.add(block, 0f, -1f, NomadHomeFigures.MARK, NomadUi.warn());
@@ -299,28 +308,20 @@ public final class NomadTopBarTip {
     block.addComponent(block.createCustomPanel(INNER, NomadHomeFigures.BAR_H,
         new NomadHomeColumn.Bar(px, first, second))).inTL(0f, BAR_Y);
 
-    float rightW = 0f;
-    if (right != null) {
-      rightW = Math.min(INNER, NomadText.need(right.text, NomadUi.PARA));
-      words(block, INNER - rightW, rightW, right, Alignment.RMID);
-    }
-    if (left != null) {
-      float leftW = Math.min(INNER, NomadText.need(left.text, NomadUi.PARA));
-      if (right == null || NomadHomeFigures.partsBothFit(leftW, rightW, INNER)) {
-        words(block, 0f, leftW, left, Alignment.LMID);
-      }
-    }
+    NomadHomeColumn.threeLabels(block,
+        new NomadGrid.Box(0f, PARTS_Y, INNER, NomadHomeFigures.LINE_H),
+        new NomadGrid.Box(0f, PARTS_Y + NomadHomeFigures.LINE_H, INNER, row2), INNER,
+        left == null ? null : left.text, left == null ? null : left.number,
+        left == null ? null : left.base, left == null ? null : left.numberColor,
+        centre == null ? null : centre.text, centre == null ? null : centre.number,
+        centre == null ? null : centre.numberColor,
+        right == null ? null : right.text, right == null ? null : right.number,
+        right == null ? null : right.base);
     tip.addCustom(block, pad);
   }
 
-  private static void words(CustomPanelAPI block, float x, float w, Words words,
-      Alignment align) {
-    LabelAPI l = NomadCell.box(block, x, PARTS_Y, w, NomadHomeFigures.LINE_H,
-        NomadText.fit(words.text, w, NomadUi.PARA), words.base, align, 0f);
-    if (words.number != null) {
-      l.setHighlight(words.number);
-      l.setHighlightColor(words.numberColor);
-    }
+  private static float width(Words words) {
+    return words == null ? 0f : NomadText.need(words.text, NomadUi.PARA);
   }
 
   private static void supplies(TooltipMakerAPI tip, NomadEconView v) {

@@ -36,6 +36,8 @@ public final class Prereqs {
 
     boolean hull(String id);
 
+    boolean hullmod(String id);
+
     boolean faction(String id);
 
     int levelCap();
@@ -101,7 +103,7 @@ public final class Prereqs {
     String where = id + (raw.sourceMod.isEmpty() || raw.own ? "" : " from " + raw.sourceMod);
     Prereq.Kind kind = Prereq.Kind.of(cell(raw, "kind"));
     if (kind == null) {
-      problems.add(where + ": kind '" + cell(raw, "kind") + "' is not one of item, ship, level,"
+      problems.add(where + ": kind '" + cell(raw, "kind") + "' is not one of item, ship, hullmod, level,"
           + " officers, standing, mission, commission, colonies, contacts, work, residents or"
           + " none, so the row is ignored");
       return null;
@@ -178,6 +180,7 @@ public final class Prereqs {
       }
       case ITEM:
       case SHIP:
+      case HULLMOD:
       default:
         values = alternatives(raw, kind, known, where, problems);
         break;
@@ -201,12 +204,14 @@ public final class Prereqs {
       boolean ok = known == null
           || kind == Prereq.Kind.ITEM && known.item(v)
           || kind == Prereq.Kind.SHIP && known.hull(v)
+          || kind == Prereq.Kind.HULLMOD && known.hullmod(v)
           || (kind == Prereq.Kind.STANDING || kind == Prereq.Kind.COMMISSION) && known.faction(v);
       if (ok) {
         out.add(v);
       } else {
         String what = kind == Prereq.Kind.ITEM ? "no item in the items table"
-            : kind == Prereq.Kind.SHIP ? "no hull the game knows" : "no faction";
+            : kind == Prereq.Kind.SHIP ? "no hull the game knows"
+            : kind == Prereq.Kind.HULLMOD ? "no hullmod the game knows" : "no faction";
         problems.add(where + ": '" + v + "' is " + what + ", so that alternative is ignored");
       }
     }
@@ -217,6 +222,7 @@ public final class Prereqs {
     switch (kind) {
       case ITEM:
       case SHIP:
+      case HULLMOD:
       case STANDING:
       case MISSION:
       case WORK:

@@ -91,7 +91,8 @@ public final class Stores {
     for (TickSheet.Store store : t.stores.values()) {
       store.minTarget = value(mins, store.good);
     }
-    fitTargets(t, t.space - Math.max(t.spaceWorks, worksSpace(t)),
+    fitTargets(t, t.space - Math.max(t.spaceWorks, worksSpace(t))
+        - Capacity.holdSpace(t.works, t.s, t.residents, t.catalog, t.k),
         Capacity.wantedBySuspended(t.works, t.catalog));
   }
 

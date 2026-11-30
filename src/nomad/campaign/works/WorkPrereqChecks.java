@@ -37,6 +37,7 @@ public final class WorkPrereqChecks {
       return Collections.emptyList();
     }
     final Set<String>[] hulls = new Set[1];
+    final Set<String>[] hullmods = new Set[1];
     NomadFleetData data = NomadFleetData.getOrNull();
     final List<nomad.campaign.econ.model.WorkState> works = data == null
         ? Collections.<nomad.campaign.econ.model.WorkState>emptyList() : data.getWorkStates();
@@ -53,6 +54,11 @@ public final class WorkPrereqChecks {
               hulls[0] = hulls(carrier);
             }
             return anyIn(row.values, hulls[0]);
+          case HULLMOD:
+            if (hullmods[0] == null) {
+              hullmods[0] = hullmods(carrier);
+            }
+            return anyIn(row.values, hullmods[0]);
           case LEVEL:
             return level() >= row.number;
           case OFFICERS:
@@ -117,6 +123,34 @@ public final class WorkPrereqChecks {
       add(out, spec.getBaseHullId());
       if (spec.isDHull()) {
         add(out, spec.getDParentHullId());
+      }
+    }
+  }
+
+  static Set<String> hullmods(CampaignFleetAPI carrier) {
+    Set<String> out = new HashSet<String>();
+    if (carrier == null || carrier.getFleetData() == null) {
+      return out;
+    }
+    addHullmods(out, carrier);
+    CampaignFleetAPI player = Global.getSector() == null ? null : Global.getSector().getPlayerFleet();
+    if (player != null && player != carrier && player.getFleetData() != null) {
+      addHullmods(out, player);
+    }
+    return out;
+  }
+
+  private static void addHullmods(Set<String> out, CampaignFleetAPI fleet) {
+    for (FleetMemberAPI m : fleet.getFleetData().getMembersListCopy()) {
+      ShipVariantAPI v = m.getVariant();
+      if (m.isMothballed() || !nomad(v)) {
+        continue;
+      }
+      ShipHullSpecAPI spec = m.getHullSpec();
+      if (spec != null && spec.getBuiltInMods() != null) {
+        for (String id : spec.getBuiltInMods()) {
+          add(out, id);
+        }
       }
     }
   }
@@ -233,6 +267,18 @@ public final class WorkPrereqChecks {
       } catch (RuntimeException e) {
       }
       return withArticle(name);
+    }
+
+    @Override
+    public String hullmod(String id) {
+      try {
+        String name = Global.getSettings().getHullModSpec(id).getDisplayName();
+        if (name != null && !name.trim().isEmpty()) {
+          return name;
+        }
+      } catch (RuntimeException e) {
+      }
+      return id;
     }
 
     @Override

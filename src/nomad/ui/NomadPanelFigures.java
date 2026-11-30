@@ -9,9 +9,12 @@ import java.util.Locale;
 import java.util.Map;
 
 import nomad.campaign.econ.Commod;
+import nomad.campaign.econ.model.BasicNeeds;
+import nomad.campaign.econ.model.FlotillaState;
 import nomad.campaign.econ.model.NeedsLevel;
 import nomad.campaign.econ.model.Residents;
 import nomad.campaign.econ.model.Rules;
+import nomad.campaign.econ.model.Staffing;
 import nomad.campaign.econ.model.StoreFlags;
 import nomad.campaign.econ.model.TickSheet;
 import nomad.campaign.econ.model.WorkSize;
@@ -34,20 +37,34 @@ public final class NomadPanelFigures {
 
     private String store;
     private boolean crew;
+    private boolean needs;
 
     public void pressStore(String good) {
       crew = false;
+      needs = false;
       store = good == null || good.isEmpty() || good.equals(store) ? null : good;
     }
 
     public void pressCrew() {
       store = null;
+      needs = false;
       crew = !crew;
+    }
+
+    public void pressNeeds() {
+      store = null;
+      crew = false;
+      needs = !needs;
     }
 
     public void close() {
       store = null;
       crew = false;
+      needs = false;
+    }
+
+    public boolean needs() {
+      return needs;
     }
 
     public String store() {
@@ -65,26 +82,35 @@ public final class NomadPanelFigures {
 
     public final int residents;
     public final int working;
-    public final int needs;
+    public final int free;
+    public final int inNeeds;
+    public final int unused;
     public final float workingShare;
-    public final float needsShare;
+    public final float freeShare;
+    public final float inNeedsShare;
 
-    ResidentParts(int residents, int working, int needs, float workingShare, float needsShare) {
+    ResidentParts(int residents, int working, int free, int[] split, float workingShare,
+        float freeShare) {
       this.residents = residents;
       this.working = working;
-      this.needs = needs;
+      this.free = free;
+      this.inNeeds = split[0];
+      this.unused = split[1];
       this.workingShare = workingShare;
-      this.needsShare = needsShare;
+      this.freeShare = freeShare;
+      this.inNeedsShare = free <= 0 ? 0f : freeShare * inNeeds / (float) free;
     }
   }
 
-  public static ResidentParts residentParts(float residents, float working, float berths) {
+  public static ResidentParts residentParts(float residents, float working, float berths,
+      float needsUsed, boolean paused) {
     int all = Math.max(0, Math.round(residents));
     int work = Math.max(0, Math.min(all, Math.round(working)));
-    int needs = all - work;
+    int free = all - work;
     float w = berths <= 0f ? 0f : clamp01(work / berths);
-    float n = berths <= 0f ? 0f : Math.min(1f - w, clamp01(needs / berths));
-    return new ResidentParts(all, work, needs, w, n);
+    float n = berths <= 0f ? 0f : Math.min(1f - w, clamp01(free / berths));
+    return new ResidentParts(all, work, free,
+        NomadHomeFigures.usedAndUnused(free, needsUsed, paused), w, n);
   }
 
   public static int overBerths(float residents, float berths) {
@@ -114,6 +140,98 @@ public final class NomadPanelFigures {
       }
     }
     return out;
+  }
+
+  public static final class StaffMove {
+
+    public final String workId;
+    public final boolean starts;
+    public final float staff;
+
+    StaffMove(String workId, boolean starts, float staff) {
+      this.workId = workId;
+      this.starts = starts;
+      this.staff = staff;
+    }
+  }
+
+  public static List<StaffMove> staffMoves(TickSheet now, TickSheet then) {
+    List<StaffMove> out = new ArrayList<StaffMove>();
+    if (now == null || then == null) {
+      return out;
+    }
+    for (TickSheet.WorkRun after : then.runs.values()) {
+      TickSheet.WorkRun before = now.run(after.id);
+      if (before == null) {
+        continue;
+      }
+      boolean ran = before.status == WorkStatus.RUNNING;
+      boolean runs = after.status == WorkStatus.RUNNING;
+      if (runs && !ran) {
+        out.add(new StaffMove(after.id, true, after.staffOwn));
+      } else if (ran && !runs) {
+        out.add(new StaffMove(after.id, false, before.staffOwn));
+      }
+    }
+    return out;
+  }
+
+  public static FlotillaState builtState(FlotillaState s, String workId) {
+    FlotillaState then = s.copy();
+    int next = 0;
+    for (WorkState w : then.works) {
+      next = Math.max(next, w.order + 1);
+    }
+    WorkState built = new WorkState(workId, next);
+    built.size = 1;
+    then.works.add(built);
+    return then;
+  }
+
+  public static final class BuildOutlook {
+
+    public final WorkStatus status;
+    public final WorkStatus.Reason reason;
+    public final float staff;
+    public final float staffShort;
+    public final BasicNeeds.Reading running;
+    public final List<StaffMove> stops;
+
+    BuildOutlook(WorkStatus status, WorkStatus.Reason reason, float staff, float staffShort,
+        BasicNeeds.Reading running, List<StaffMove> stops) {
+      this.status = status;
+      this.reason = reason;
+      this.staff = staff;
+      this.staffShort = staffShort;
+      this.running = running;
+      this.stops = stops;
+    }
+
+    public boolean idleAtFirst() {
+      return status == WorkStatus.IDLE;
+    }
+
+    public boolean unstaffed() {
+      return staffShort > 0f;
+    }
+  }
+
+  public static BuildOutlook outlook(TickSheet now, TickSheet then, String workId) {
+    TickSheet.WorkRun built = then == null ? null : then.run(workId);
+    if (built == null) {
+      return null;
+    }
+    Staffing.Running r = Staffing.running(then, workId);
+    List<StaffMove> stops = new ArrayList<StaffMove>();
+    if (now != null) {
+      for (TickSheet.WorkRun before : now.runs.values()) {
+        if (before.status == WorkStatus.RUNNING && !r.runs(then.run(before.id))) {
+          stops.add(new StaffMove(before.id, false, before.staffOwn));
+        }
+      }
+    }
+    return new BuildOutlook(built.status, built.reason, built.staffNeed, r.shortBy, r.needs,
+        stops);
   }
 
   public static final class ResidentsLayout {
@@ -385,6 +503,30 @@ public final class NomadPanelFigures {
       return stock > 0f ? 1f : 0f;
     }
     return clamp01(stock / target);
+  }
+
+  public static boolean meterFull(float stock, float target) {
+    return target <= 0f ? stock > 0f : stock >= target;
+  }
+
+  public static float shownStock(float stock, float target, float minTarget) {
+    long n = Math.round((double) stock);
+    if (stock > 0f && n < 1L) {
+      n = 1L;
+    }
+    n = under(n, stock, minTarget);
+    n = under(n, stock, target);
+    return (float) Math.max(0L, n);
+  }
+
+  private static long under(long shown, float stock, float threshold) {
+    if (stock < threshold) {
+      long at = Math.round((double) threshold);
+      if (shown >= at) {
+        return at - 1L;
+      }
+    }
+    return shown;
   }
 
   public static boolean stockBad(boolean outOf, float stock, float minTarget, float net) {

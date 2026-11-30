@@ -345,8 +345,6 @@ public final class NomadWorkHover {
         return nomad.campaign.NomadSurvival.isSurvivalCampaign()
             ? NomadStrings.get("nomad_flotilla", "hover_desc_insurance_office_survival")
             : NomadStrings.get("nomad_flotilla", "hover_desc_insurance_office");
-      case Works.ASSAULT_COURSE:
-        return NomadStrings.get("nomad_flotilla", "hover_desc_assault_course");
       case Works.WELDING_SHOP:
         return NomadStrings.get("nomad_flotilla", "hover_desc_welding_shop");
       case Works.SHOPS:
@@ -445,6 +443,13 @@ public final class NomadWorkHover {
       }
       case UNSTAFFED:
         t.addPara(NomadStrings.get("nomad_flotilla", "card_unstaffed_tip", name), PAD);
+        if (!view.paused && nomad.campaign.econ.model.Staffing.unstaffedByMin(view.sheet,
+            view.state, w.id, view.catalog, view.rules, view.shared)) {
+          String min = NomadFlotillaView.levelName(view.state.minLevel);
+          String kept = NomadPanelFigures.heads(view.sheet.needs.holdResidents);
+          NomadWorkActions.para(t, NomadStrings.get("nomad_flotilla", "card_unstaffed_min_tip",
+              min, kept), NomadUi.hl(), min, kept);
+        }
         break;
       case MOTHBALLED:
         t.addPara(NomadStrings.get("nomad_flotilla", "card_mothballed_tip", name), PAD);
@@ -502,8 +507,17 @@ public final class NomadWorkHover {
         t.addPara(NomadStrings.get("nomad_flotilla", "fixui_suspended_returning"), PAD);
         break;
       case NO_SPACE: {
-        String held = NomadUi.i(Capacity.spaceHeld(w, view.catalog));
-        String free = NomadUi.i(view.sheet.spaceNeeds());
+        float heldF = Capacity.spaceHeld(w, view.catalog);
+        float freeF = view.sheet.spaceNeeds();
+        String held = NomadUi.i(heldF);
+        String free = NomadUi.i(freeF);
+        if (heldF <= freeF + 0.01f && view.sheet.needs.holdSpace > 0f) {
+          String min = NomadFlotillaView.levelName(view.state.minLevel);
+          String kept = NomadUi.i(view.sheet.needs.holdSpace);
+          NomadWorkActions.para(t, NomadStrings.get("nomad_flotilla", "fixui_suspended_min", held,
+              free, min, kept), NomadUi.hl(), held, free, min, kept);
+          break;
+        }
         NomadWorkActions.para(t,
             NomadStrings.get("nomad_flotilla", "fixui_suspended_no_space", held, free),
             NomadUi.hl(), held, free);
@@ -622,12 +636,24 @@ public final class NomadWorkHover {
       label(line, row, labelW);
       for (int s = 1; s <= n; s++) {
         Color c = s == built ? NomadUi.hl() : NomadUi.text();
-        cell(line, labelW + (s - 1) * sizeW, sizeW, NomadWorkHoverRows.cell(row, s, relief), c,
+        cell(line, labelW + (s - 1) * sizeW, sizeW, figure(row, s, relief, sizeW), c,
             Alignment.MID);
       }
       t.addCustom(line, firstPad);
       firstPad = 0f;
     }
+  }
+
+  private static String figure(NomadWorkHoverRows.Row row, int size, float relief, float sizeW) {
+    String cell = NomadWorkHoverRows.cell(row, size, relief);
+    if (row.kind != NomadWorkHoverRows.Kind.NEEDS || cell.length() < 2) {
+      return cell;
+    }
+    String words = cell.charAt(0) == '-'
+        ? NomadStrings.get("nomad_flotilla", "hover_needs_less", cell.substring(1))
+        : cell.charAt(0) == '+'
+            ? NomadStrings.get("nomad_flotilla", "hover_needs_more", cell.substring(1)) : cell;
+    return NomadText.need(words, NomadUi.PARA) <= NomadText.box(sizeW) ? words : cell;
   }
 
   private static void label(CustomPanelAPI line, NomadWorkHoverRows.Row row, float w) {
@@ -801,8 +827,6 @@ public final class NomadWorkHover {
         return NomadStrings.get("nomad_flotilla", "hover_param_insure_frac");
       case "recover_mult":
         return NomadStrings.get("nomad_flotilla", "hover_param_recover_mult");
-      case "marine_join_xp":
-        return NomadStrings.get("nomad_flotilla", "hover_param_marine_join_xp");
       case "gate_credits":
         return NomadStrings.get("nomad_flotilla", "hover_param_gate_credits");
       case "needs_amenity":

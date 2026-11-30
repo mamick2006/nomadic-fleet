@@ -140,6 +140,23 @@ public final class NomadNeedsTip {
           where.isEmpty() ? "" : " " + where), NomadUi.warn(), OPAD);
     }
     t.addPara(NomadStrings.get("nomad_flotilla", "needs_tip_what"), OPAD);
+    if (!view.paused && view.state.minLevel != NeedsLevel.NON_EXISTENT) {
+      String min = NomadFlotillaView.levelName(view.state.minLevel);
+      String keptSpace = NomadHomeFigures.whole(view.sheet.needs.holdSpace);
+      String keptHeads = NomadPanelFigures.heads(view.sheet.needs.holdResidents);
+      com.fs.starfarer.api.ui.LabelAPI l = t.addPara(NomadStrings.get("nomad_flotilla",
+          "needs_tip_min", min, keptSpace, keptHeads), OPAD);
+      l.setHighlight(min, keptSpace, keptHeads);
+      l.setHighlightColor(NomadUi.hl());
+    }
+    TickSheet sheet = view.sheet;
+    String freeSpace = NomadHomeFigures.whole(sheet.needs.haveSpace);
+    String space = NomadHomeFigures.whole(sheet.space);
+    String freeResidents = NomadHomeFigures.whole(sheet.needs.haveResidents);
+    String residents = NomadHomeFigures.whole(sheet.residents);
+    para(t, NomadStrings.get("nomad_flotilla", "needs_tip_free", freeSpace, space, freeResidents,
+        residents), PAD * 2f, NomadUi.hl(), freeSpace, space, freeResidents, residents);
+    t.addPara(NomadStrings.get("nomad_flotilla", "needs_tip_moves"), PAD * 2f);
   }
 
   private static void levelSection(TooltipMakerAPI t, NomadFlotillaView view, NeedsLevel level) {
@@ -453,8 +470,8 @@ public final class NomadNeedsTip {
 
   private static void writeSpace(TooltipMakerAPI t, final NomadFlotillaView view) {
     TickSheet s = view.standing;
-    NomadHomeFigures.SpaceParts parts =
-        NomadHomeFigures.spaceParts(s.space, s.spaceWorks, s.spaceStores);
+    NomadHomeFigures.SpaceParts parts = NomadHomeFigures.spaceParts(s.space, s.spaceWorks,
+        s.spaceStores, s.needs.usedSpace, view.paused);
     t.addTitle(NomadStrings.get("nomad_flotilla", "panels_space_title"), NomadUi.base());
     t.addPara(NomadStrings.get("nomad_flotilla", "top_space_tip"), OPAD);
 
@@ -476,7 +493,11 @@ public final class NomadNeedsTip {
     t.addToGrid(0, 1, NomadStrings.get("nomad_flotilla", "panels_stores_title"),
         NomadHomeFigures.whole(parts.stores), NomadHomeColumn.usedColor());
     t.addToGrid(0, 2, NomadStrings.get("nomad_flotilla", "panels_needs_title"),
-        NomadHomeFigures.whole(parts.needs), NomadHomeColumn.needsColor(view));
+        NomadHomeFigures.whole(parts.inNeeds), NomadHomeColumn.needsColor(view));
+    if (parts.unused > 0) {
+      t.addToGrid(0, 3, NomadStrings.get("nomad_flotilla", "ui2_tip_row_unused"),
+          NomadHomeFigures.whole(parts.unused), NomadUi.hl());
+    }
     t.addGrid(PAD);
 
     List<TickSheet.WorkRun> runs = new ArrayList<TickSheet.WorkRun>();

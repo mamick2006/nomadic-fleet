@@ -1,8 +1,24 @@
+v2.0.2
+Save compatible. Can be added to existing saves.
+
+- Fixed a store's stock rounding up so it incorrectly appeared to be full.
+- Fixed the build list hiding Basic Needs changes.
+- Fixed Work bonuses not naming the Work they come from.
+- The build list shows each Work's Space and staff.
+- Added a minimum Basic Needs level, Spartan by default.
+- Basic Needs now uses only what its level requires.
+- Growth can now lower Basic Needs to staff Works.
+- Raid Training Ground accepts ships with built-in Ground Support Package.
+- Restoration Bay accepts ships with built-in Salvage Gantry.
+- Split-off Flotilla ships now take their crew with them.
+- Added a setting to turn off migrants from colonies.
+- Removed the Assault Course.
+
 v2.0.1
 Save compatible. Can be added to existing saves.
 
-- The stores' flags are shown on every row, and a click on one turns it on or off.
-- Each Work's card shows its priority as an icon.
+- The stores' flags are shown without clicking in.
+- Added work priority icons.
 
 v2.0.0
 Not save compatible with previous versions of the mod. Can be added to existing saves.

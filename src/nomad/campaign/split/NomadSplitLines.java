@@ -59,6 +59,15 @@ public final class NomadSplitLines {
     return null;
   }
 
+  public static void crew(TooltipMakerAPI t, NomadSplitter.SplitPreview p, float pad) {
+    if (p == null || p.crewMoving < 1f) {
+      return;
+    }
+    String n = units(p.crewMoving);
+    say(t, NomadUi.hl(), pad, NomadStrings.get("nomad_flotilla",
+        p.crewMoving < 1.5f ? "ui4_split_crew_one" : "ui4_split_crew", n), n);
+  }
+
   public static void rows(TooltipMakerAPI t, SplitShortfall s, float pad) {
     WorkCatalog catalog = NomadModel.catalog();
     float next = pad;

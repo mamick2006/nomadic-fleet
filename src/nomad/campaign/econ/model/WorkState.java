@@ -9,6 +9,7 @@ public final class WorkState {
   public boolean suspended;
   public boolean staffed;
   private boolean idle;
+  private boolean waiting;
   public int order;
   public int buildTo;
   public float buildDays;
@@ -53,6 +54,7 @@ public final class WorkState {
     c.suspended = suspended;
     c.staffed = staffed;
     c.idle = idle;
+    c.waiting = waiting;
     c.order = order;
     c.buildTo = buildTo;
     c.buildDays = buildDays;

@@ -93,6 +93,10 @@ public final class NomadSizeTip {
     NeedsLevel then = NomadHomeColumn.level(q.after);
     if (then != now) {
       t.addPara(NomadWorkPanel.levelLine(now, then), NomadUi.text(), OPAD);
+      if (q.idleAtFirst) {
+        t.addPara(NomadStrings.get("nomad_flotilla", "ui2_picker_idle_first"), NomadUi.gray(),
+            PAD);
+      }
       if (NomadNeedsTag.stopsEveryWork(now, then)) {
         t.addPara(NomadStrings.get("nomad_flotilla", "needs_effect_none_run"), NomadUi.bad(),
             PAD);

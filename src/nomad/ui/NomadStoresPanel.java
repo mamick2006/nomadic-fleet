@@ -24,6 +24,7 @@ import nomad.campaign.econ.model.BasicNeeds;
 import nomad.campaign.econ.model.StoreFlags;
 import nomad.campaign.econ.model.Stores;
 import nomad.campaign.econ.model.TickSheet;
+import nomad.campaign.econ.model.WorkOrders;
 import nomad.campaign.econ.model.Works;
 
 public final class NomadStoresPanel {
@@ -67,6 +68,21 @@ public final class NomadStoresPanel {
   static void pressCrew() {
     ORDERS.pressCrew();
     TARGET.reopen();
+  }
+
+  static void pressNeeds() {
+    ORDERS.pressNeeds();
+    TARGET.reopen();
+  }
+
+  static void closeNeeds() {
+    if (ORDERS.needs()) {
+      ORDERS.pressNeeds();
+    }
+  }
+
+  static boolean needsRowOpen() {
+    return ORDERS.needs();
   }
 
   static boolean crewOrdersOpen() {
@@ -380,7 +396,8 @@ public final class NomadStoresPanel {
     paint.rect(at.meter.x, y + at.meter.y, at.meter.w, at.meter.h, NomadUi.dark(), TRACK_ALPHA);
     if (fill > 0f) {
       paint.rect(at.meter.x, y + at.meter.y, Math.max(1f, Math.round(at.meter.w * fill)),
-          at.meter.h, fill >= 1f ? NomadUi.base() : meterFill(), 255);
+          at.meter.h, NomadPanelFigures.meterFull(stock, target) ? NomadUi.base() : meterFill(),
+          255);
     }
 
     TooltipMakerAPI icon = NomadCell.element(own, at.icon.w, at.icon.h);
@@ -400,7 +417,8 @@ public final class NomadStoresPanel {
     LabelAPI figures = amounts.addPara(NomadStrings.get("nomad_flotilla", "panels_store_amounts"),
         0f, new Color[] { bad ? NomadUi.bad() : NomadUi.hl(),
             atMin ? NomadUi.gray() : NomadUi.hl() },
-        NomadPanelFigures.heads(stock), NomadPanelFigures.heads(target));
+        NomadPanelFigures.heads(NomadPanelFigures.shownStock(stock, target, store.minTarget)),
+        NomadPanelFigures.heads(target));
     figures.setAlignment(Alignment.RMID);
     NomadCell.place(own, amounts, at.stock.x, y + at.stock.y);
 
@@ -554,8 +572,12 @@ public final class NomadStoresPanel {
 
       @Override
       public void cannotRaiseLine(TooltipMakerAPI t) {
-        t.addPara(NomadStrings.get("nomad_flotilla", "screen_refusal_no_space"),
-            NomadUi.warn(), PAD * 2f);
+        float perUnit = Stores.spacePerUnit(view.state.storyDifficulty, view.rules, view.shared);
+        String why = WorkOrders.heldOutByMin(perUnit, view.sheet.spaceNeeds(),
+            view.sheet.needs.holdSpace)
+            ? NomadFlotillaView.minRefusal(view.state.minLevel, view.sheet.needs.holdSpace)
+            : NomadStrings.get("nomad_flotilla", "screen_refusal_no_space");
+        t.addPara(why, NomadUi.warn(), PAD * 2f);
       }
 
       @Override
@@ -655,8 +677,8 @@ public final class NomadStoresPanel {
     t.addTitle(NomadUi.commodityName(good), NomadUi.base());
     t.addPara(NomadStrings.get("nomad_flotilla", "store_row_tip"), OPAD,
         new Color[] { NomadUi.hl(), NomadUi.hl(), NomadUi.colorFor(net) },
-        NomadPanelFigures.heads(stock), NomadPanelFigures.heads(target),
-        NomadPanelFigures.flowText(net));
+        NomadPanelFigures.heads(NomadPanelFigures.shownStock(stock, target, store.minTarget)),
+        NomadPanelFigures.heads(target), NomadPanelFigures.flowText(net));
     if (stopped != null) {
       for (String workId : stopped.outOf) {
         stoppedLine(t, view, workId);

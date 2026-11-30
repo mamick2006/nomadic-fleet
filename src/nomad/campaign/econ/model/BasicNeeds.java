@@ -29,6 +29,45 @@ public final class BasicNeeds {
     public NeedsLevel next;
     public float nextSpace;
     public float nextResidents;
+    public float usedSpace;
+    public float usedResidents;
+    public float holdSpace;
+    public float holdResidents;
+    public NeedsLevel minLevel = NeedsLevel.NON_EXISTENT;
+    public boolean belowMin;
+  }
+
+  public static float holdSpace(NeedsLevel min, float residents, boolean normalOrStory,
+      boolean storyDifficulty, float factor, Rules k) {
+    return min == null || min == NeedsLevel.NON_EXISTENT ? 0f
+        : spaceWanted(min, residents, normalOrStory, storyDifficulty, factor, k);
+  }
+
+  public static float holdResidents(NeedsLevel min, float residents, boolean normalOrStory,
+      boolean storyDifficulty, float factor, Rules k) {
+    return min == null || min == NeedsLevel.NON_EXISTENT ? 0f
+        : residentsWanted(min, residents, normalOrStory, storyDifficulty, factor, k);
+  }
+
+  static float holdSpace(FlotillaState s, float residents, float factor, Rules k) {
+    return holdSpace(s.minLevel, residents, s.normalOrStory, s.storyDifficulty, factor, k);
+  }
+
+  static float holdResidents(FlotillaState s, float residents, float factor, Rules k) {
+    return holdResidents(s.minLevel, residents, s.normalOrStory, s.storyDifficulty, factor, k);
+  }
+
+  public static Reading use(Reading r, FlotillaState s, float residents, Rules k) {
+    boolean none = r.level == NeedsLevel.NON_EXISTENT;
+    r.usedSpace = none ? 0f : Math.min(r.haveSpace,
+        spaceWanted(r.level, residents, s.normalOrStory, s.storyDifficulty, r.factor, k));
+    r.usedResidents = none ? 0f : Math.min(r.haveResidents,
+        residentsWanted(r.level, residents, s.normalOrStory, s.storyDifficulty, r.factor, k));
+    r.minLevel = s.minLevel == null ? NeedsLevel.NON_EXISTENT : s.minLevel;
+    r.holdSpace = holdSpace(s, residents, r.factor, k);
+    r.holdResidents = holdResidents(s, residents, r.factor, k);
+    r.belowMin = r.level.ordinal() < r.minLevel.ordinal();
+    return r;
   }
 
   public static Reading read(float haveSpace, float haveResidents, float residents,
@@ -163,7 +202,7 @@ public final class BasicNeeds {
   }
 
   static void level(TickSheet t) {
-    t.needs = read(t);
+    t.needs = use(read(t), t.s, t.residents, t.k);
     t.detachedRoomAtFit = Float.NaN;
     effects(t);
   }

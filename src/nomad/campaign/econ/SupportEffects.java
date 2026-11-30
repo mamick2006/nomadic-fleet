@@ -46,7 +46,6 @@ public final class SupportEffects {
   public static final String INSURE_FRAC = "insure_frac";
   public static final String RECOVER_MULT = "recover_mult";
   public static final String GROWTH_PER_YEAR = Works.PARAM_GROWTH_PER_YEAR;
-  public static final String MARINE_JOIN_XP = "marine_join_xp";
 
   public static final class Levels {
     public float surveyMult = 1f;
@@ -85,7 +84,6 @@ public final class SupportEffects {
     public float insureFrac;
     public float recoverMult = 1f;
     public float schoolGrowth;
-    public float marineJoinXp;
 
     public int shipDigest() {
       int h = 17;
@@ -251,9 +249,6 @@ public final class SupportEffects {
         break;
       case Works.INSURANCE_OFFICE:
         l.insureFrac = row.param(INSURE_FRAC, 0f);
-        break;
-      case Works.ASSAULT_COURSE:
-        l.marineJoinXp = row.param(MARINE_JOIN_XP, 0f);
         break;
       case Works.WELDING_SHOP:
         l.recoverMult = row.param(RECOVER_MULT, 1f);

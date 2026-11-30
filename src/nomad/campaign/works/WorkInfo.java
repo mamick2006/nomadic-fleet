@@ -62,7 +62,6 @@ public final class WorkInfo {
       case Works.SCHOOL: return "School";
       case Works.CARGO_SHUTTLE_BAY: return "Cargo Shuttle Bay";
       case Works.INSURANCE_OFFICE: return "Insurance Office";
-      case Works.ASSAULT_COURSE: return "Assault Course";
       case Works.WELDING_SHOP: return "Welding Shop";
       case Works.SHOPS: return "Shops";
       case Works.THEATER: return "Theater";
@@ -243,8 +242,6 @@ public final class WorkInfo {
         return nomad.campaign.NomadSurvival.isSurvivalCampaign()
             ? card("wk_card_insurance_office_survival", pct(l.insureFrac))
             : card("wk_card_insurance_office", pct(l.insureFrac));
-      case Works.ASSAULT_COURSE:
-        return card("wk_card_assault_course", pct(l.marineJoinXp));
       case Works.WELDING_SHOP:
         return card("wk_card_welding_shop", pct(1f - l.recoverMult));
       default:
